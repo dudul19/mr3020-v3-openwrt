@@ -42,7 +42,7 @@ Cek stiker di bawah router: semua yang ada di sini **hanya untuk v3**.
 
 Cara kerjanya: Firmware dipasang sekali ke flash router. Kalau flashdisk yang sudah disiapkan tercolok, router menyala dari flashdisk dengan ruang beberapa GB dan swap 512 MB, lalu paket tambahan bisa dipasang lewat menu `setup`. Kalau tidak ada flashdisk, router tetap menyala dari flash dengan isi Firmware saja.
 
-Semua file ada di [Releases](../../releases) beserta `sha256sums`. Firmware memakai kernel yang dibuild sendiri supaya swap dan flashdisk bisa jalan, jadi kmod dari repo resmi OpenWrt tidak bisa dipasang (keterangannya di [Flashdisk](docs/04-flashdisk.md)).
+Semua file ada di [Releases](../../releases) beserta `sha256sums`.
 
 ## Pengaturan bawaan
 

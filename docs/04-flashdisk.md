@@ -53,14 +53,6 @@ Setelah selesai, colok flashdisk ke router lalu nyalakan.
 
 Di menu `setup` baris **sistem** menunjukkan `flashdisk` atau `flash internal`.
 
-## Kenapa kernel dibuild sendiri
-
-Kernel resmi OpenWrt 24.10 untuk MR3020 v3 dibuat tanpa dukungan swap dan tanpa driver flashdisk saat menyala. Firmware memakai kernel yang dibuild sendiri. Akibatnya:
-
-- Kmod (modul kernel) dari repo resmi OpenWrt **tidak bisa** dipasang lewat opkg.
-- Paket biasa (bukan kmod) tetap bisa dipasang dari repo resmi.
-- Paket yang butuh kmod (SQM, Samba) disediakan lewat menu `setup` dari repo ini.
-
 ## Hasil
 
 Dicoba dengan flashdisk 4 GB:
