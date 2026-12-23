@@ -13,7 +13,7 @@ Tunnel Xray ringan untuk semua perangkat yang tersambung ke router, dengan halam
 
 ## Tampilan
 
-_(screenshot menyusul: Status, tab Account, Network, Log, About, dan tampilan di HP)_
+![Halaman Tomato Tunnel Lite di LuCI](img/tomato-lite.png)
 
 - **Status**: tunnel, Last check, akun, memori, tipe, dan server (disamarkan, tanpa port).
 - **Account**: semua isian koneksi dalam satu daftar. Tempel link `vless://`, `vmess://` atau `trojan://` di Import link lalu tekan Fill.
