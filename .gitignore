@@ -1,0 +1,7 @@
+/build/
+/dist/
+/imagebuilder/
+/sdk/
+/openwrt/
+*.bin
+*.ipk
