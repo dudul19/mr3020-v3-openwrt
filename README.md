@@ -5,6 +5,8 @@ Catatan perjalanan mengubah TP-Link TL-MR3020 v3 menjadi router saku dengan Open
 > [!WARNING]
 > **Risiko ditanggung sendiri.** Membongkar router, menyolder, dan memasang firmware pihak ketiga bisa merusak router dan menghilangkan garansi. Semua yang ditulis di sini dicoba di satu unit milik sendiri. Hasil di unit lain bisa berbeda.
 
+![Halaman login LuCI di MR3020 v3](docs/img/luci-login.png)
+
 ![Halaman Overview OpenWrt di MR3020 v3](docs/img/luci-overview.png)
 
 ## Daftar isi
