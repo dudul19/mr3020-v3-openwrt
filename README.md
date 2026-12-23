@@ -11,11 +11,13 @@ Catatan perjalanan mengubah TP-Link TL-MR3020 v3 menjadi router saku dengan Open
 
 ## Daftar isi
 
-1. [Jumper 5V langsung ke USB-A](docs/01-jumper-5v-usb.md)
-2. [Pasang firmware](docs/02-pasang-firmware.md)
-3. [Tomato Tunnel Lite](docs/03-tomato-tunnel-lite.md)
-4. [Flashdisk](docs/04-image-flashdisk.md)
-5. [Menu setup dan paket tambahan](docs/05-paket-tambahan.md)
+| | Bab | Isi |
+|---|---|---|
+| 1 | [Jumper 5V langsung ke USB-A](docs/01-jumper-5v-usb.md) | Ubahan hardware supaya modem dan HP mendapat listrik cukup |
+| 2 | [Pasang firmware](docs/02-pasang-firmware.md) | TFTP dari firmware TP-Link, sysupgrade dari OpenWrt, pengaturan awal |
+| 3 | [Tomato Tunnel Lite](docs/03-tomato-tunnel-lite.md) | Tunnel Xray VLESS, VMess, Trojan dengan halaman LuCI |
+| 4 | [Flashdisk](docs/04-flashdisk.md) | Sistem dan swap 512 MB di flashdisk, disiapkan dari router atau laptop |
+| 5 | [Menu setup dan paket tambahan](docs/05-menu-setup.md) | Menu terminal `setup`, pasang paket, update menu |
 
 ## Router ini
 
@@ -40,7 +42,7 @@ Cek stiker di bawah router: semua yang ada di sini **hanya untuk v3**.
 
 Cara kerjanya: Firmware dipasang sekali ke flash router. Kalau flashdisk yang sudah disiapkan tercolok, router menyala dari flashdisk dengan ruang beberapa GB dan swap 512 MB, lalu paket tambahan bisa dipasang lewat menu `setup`. Kalau tidak ada flashdisk, router tetap menyala dari flash dengan isi Firmware saja.
 
-Semua file ada di [Releases](../../releases) beserta `sha256sums`. Firmware memakai kernel yang dibuild sendiri supaya swap dan flashdisk bisa jalan, jadi kmod dari repo resmi OpenWrt tidak bisa dipasang (keterangannya di [Flashdisk](docs/04-image-flashdisk.md)).
+Semua file ada di [Releases](../../releases) beserta `sha256sums`. Firmware memakai kernel yang dibuild sendiri supaya swap dan flashdisk bisa jalan, jadi kmod dari repo resmi OpenWrt tidak bisa dipasang (keterangannya di [Flashdisk](docs/04-flashdisk.md)).
 
 ## Pengaturan bawaan
 
@@ -61,9 +63,8 @@ Semua file ada di [Releases](../../releases) beserta `sha256sums`. Firmware mema
 |---|---|
 | `docs/` | Tulisan jurnal dan gambar |
 | `firmware/flash/` | Konfigurasi, tampilan, dan file tambahan Firmware (`files/`) |
-| `firmware/flashdisk/` | Catatan flashdisk |
 | `menu/` | Versi dan sha256 menu `setup` untuk Update Menu |
-| `paket/` | Pembuat paket `luci-app-tomato-lite` |
+| `paket/` | Pembuat paket `luci-app-tomato-lite` (menyusul) |
 | `tools/` | Siapkan flashdisk dari laptop, rilis menu |
 
 ## Lisensi

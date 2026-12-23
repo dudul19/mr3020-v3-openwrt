@@ -10,7 +10,7 @@ setup
 
 | Menu | Isi |
 |---|---|
-| [1] Siapkan Flashdisk | Format flashdisk dan pindahkan sistem ke sana ([Flashdisk](04-image-flashdisk.md)) |
+| [1] Siapkan Flashdisk | Format flashdisk dan pindahkan sistem ke sana ([Flashdisk](04-flashdisk.md)) |
 | [2] Paket Tambahan | Pasang paket dari repo resmi OpenWrt atau dari repo ini |
 | [3] Hapus Paket | Hapus paket yang dipasang lewat menu |
 | [4] Status Lengkap | CPU, ruang, RAM, swap, LAN, WAN, WiFi |
