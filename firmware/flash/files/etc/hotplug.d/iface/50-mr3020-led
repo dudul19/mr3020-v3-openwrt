@@ -1,0 +1,17 @@
+#!/bin/sh
+case "$INTERFACE" in wan|hilink) ;; *) exit 0 ;; esac
+case "$ACTION" in ifup|ifdown) ;; *) exit 0 ;; esac
+led=$(uci -q get system.led_internet.sysfs)
+L=/sys/class/leds/$led
+[ -n "$led" ] && [ -d "$L" ] || exit 0
+. /lib/functions/network.sh
+network_flush_cache
+dev=
+for i in wan hilink; do
+	network_is_up $i && network_get_device dev $i && [ -n "$dev" ] && break
+	dev=
+done
+[ -n "$dev" ] || dev=$(uci -q get system.led_internet.dev)
+grep -q '\[netdev\]' $L/trigger || echo netdev > $L/trigger
+echo "$dev" > $L/device_name
+for m in link tx rx; do [ -f $L/$m ] && echo 1 > $L/$m; done

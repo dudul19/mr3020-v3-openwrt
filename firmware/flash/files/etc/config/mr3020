@@ -1,0 +1,3 @@
+
+config usb 'usb'
+	option mode 'auto'

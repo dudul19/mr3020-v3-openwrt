@@ -1,0 +1,55 @@
+#!/bin/sh
+
+grep -q " /overlay " /proc/mounts && grep " /overlay " /proc/mounts | grep -q "^/dev/sd" && { logger -t mr3020-usb "system runs from flashdisk, USB mode not changed"; exit 0; }
+
+DRV=/sys/bus/platform/drivers/ehci-platform
+FIFO=/var/run/mr3020-usb.fifo
+
+bound() {
+	for d in "$DRV"/*ehci*; do
+		[ -d "$d" ] && basename "$d"
+	done
+}
+
+usb1() {
+	for e in $(bound); do
+		echo "$e" > "$DRV/unbind" && logger -t mr3020-usb "USB 2.0 off ($e), USB devices run at USB 1.1 until reboot"
+	done
+}
+
+usb2() {
+	for d in /sys/bus/platform/devices/*ehci*; do
+		[ -d "$d" ] || continue
+		e=$(basename "$d")
+		[ -e "$DRV/$e" ] || echo "$e" > "$DRV/bind"
+	done
+}
+
+mode=$(uci -q get mr3020.usb.mode)
+case "${mode:-auto}" in
+	usb1) usb1; exit 0 ;;
+	usb2) usb2; exit 0 ;;
+esac
+
+usb2
+[ -n "$(bound)" ] || exit 0
+
+MSG="unable to enumerate USB device"
+rm -f "$FIFO"
+mkfifo "$FIFO" || exit 1
+exec 3<>"$FIFO"
+logread -f -e "$MSG" >&3 &
+pid=$!
+trap 'kill $pid 2>/dev/null; rm -f "$FIFO"; exit 0' INT TERM
+if logread -e "$MSG" | grep -q .; then
+	line=boot
+else
+	read -r line <&3
+fi
+kill $pid 2>/dev/null
+exec 3<&-
+rm -f "$FIFO"
+[ -n "$line" ] || exit 1
+
+logger -t mr3020-usb "device failed on USB 2.0, switching to USB 1.1"
+usb1

@@ -1,0 +1,25 @@
+# id|nama|grup|sumber|paket|berat|petunjuk|file ipk (nama@sha256)|keterangan
+vnstat|vnStat (kuota)|pemantau|resmi|vnstat2 luci-app-vnstat2|0|Status › vnStat Traffic Monitor||Mencatat pemakaian kuota harian,
+bulanan, dan per jam.
+ttyd|ttyd (terminal web)|pemantau|resmi|ttyd luci-app-ttyd|0|Services › Terminal||Terminal router langsung dari
+browser, tanpa aplikasi SSH.
+htop|htop + nano|pemantau|resmi|htop nano|0|||htop untuk melihat proses dan CPU,
+nano untuk mengedit file.
+speedtest|Speedtest (Ookla)|pemantau|resmi|speedtestcpp|1|cmd:speedtest||Tes kecepatan internet ke server
+speedtest.net (Ookla).
+watchcat|Watchcat|jaringan|resmi|watchcat luci-app-watchcat|0|Services › Watchcat||Restart otomatis kalau internet
+putus terlalu lama.
+wifisch|WiFi Schedule|jaringan|resmi|wifischedule luci-app-wifischedule|0|Services › Wifi Schedule||Nyala-matikan WiFi sesuai jadwal.
+sqm|SQM QoS|jaringan|github||1|||Menjaga ping tetap rendah saat
+jaringan ramai. CPU MR3020 terbatas,
+cocok untuk internet di bawah 30 Mbps.
+tomato|Tomato Tunnel|proxy & vpn|github||1|||Tomato Tunnel versi lengkap.
+passwall|Passwall Lite|proxy & vpn|github||1|||Proxy VLESS, VMess, Trojan, dan SS
+dengan aturan routing. Versi ringan
+khusus MR3020 (RAM 64 MB).
+openclash|OpenClash Lite|proxy & vpn|github||1|||Clash dengan aturan routing. Versi
+ringan khusus MR3020 (RAM 64 MB).
+samba|Samba (ksmbd)|lainnya|github||1|||Berbagi file flashdisk ke HP dan
+laptop lewat jaringan.
+modem|Driver modem extra|lainnya|github||0|||Driver tambahan untuk modem USB
+yang belum dikenali.

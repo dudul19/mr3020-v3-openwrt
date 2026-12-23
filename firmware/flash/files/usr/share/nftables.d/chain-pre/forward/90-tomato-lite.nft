@@ -1,0 +1,2 @@
+iifname "tl0" counter accept comment "tomato-lite"
+oifname "tl0" counter accept comment "tomato-lite"

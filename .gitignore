@@ -5,3 +5,5 @@
 /openwrt/
 *.bin
 *.ipk
+/build-*.log
+*.bak

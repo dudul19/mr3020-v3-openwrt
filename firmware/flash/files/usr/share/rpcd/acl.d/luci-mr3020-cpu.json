@@ -1,0 +1,10 @@
+{
+	"luci-mr3020-cpu": {
+		"description": "Read CPU usage",
+		"read": {
+			"file": {
+				"/proc/stat": [ "read" ]
+			}
+		}
+	}
+}

@@ -1,0 +1,6 @@
+#!/bin/sh
+. /etc/openwrt_release
+desc="OpenWrt $DISTRIB_RELEASE | MR3020 1.0"
+sed -i "s/^DISTRIB_DESCRIPTION=.*/DISTRIB_DESCRIPTION='$desc'/" /etc/openwrt_release
+sed -i "s/^OPENWRT_RELEASE=.*/OPENWRT_RELEASE=\"$desc\"/" /usr/lib/os-release
+exit 0

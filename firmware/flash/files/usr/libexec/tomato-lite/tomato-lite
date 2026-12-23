@@ -1,0 +1,12 @@
+#!/bin/sh
+/usr/bin/tomato-lite run &
+pid=$!
+trap 'kill -TERM $pid 2>/dev/null' TERM INT
+wait $pid
+rc=$?
+while kill -0 $pid 2>/dev/null; do
+	wait $pid
+	rc=$?
+done
+/usr/libexec/tomato-lite/net.sh down >/dev/null 2>&1
+exit $rc

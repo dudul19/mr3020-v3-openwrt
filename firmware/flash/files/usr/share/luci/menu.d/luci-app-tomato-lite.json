@@ -1,0 +1,14 @@
+{
+	"admin/services/tomato-lite": {
+		"title": "Tomato Tunnel Lite",
+		"order": 10,
+		"action": {
+			"type": "view",
+			"path": "tomato-lite/main"
+		},
+		"depends": {
+			"acl": [ "luci-app-tomato-lite" ],
+			"uci": { "tomato-lite": true }
+		}
+	}
+}

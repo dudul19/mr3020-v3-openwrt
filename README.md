@@ -1,6 +1,6 @@
 # OpenWrt untuk TP-Link TL-MR3020 v3
 
-Catatan perjalanan mengubah TP-Link TL-MR3020 v3 menjadi router saku dengan OpenWrt 24.10 dan Tomato Tunnel Lite: dari ubahan hardware, pasang firmware, sampai exroot dan swap di flashdisk.
+Catatan perjalanan mengubah TP-Link TL-MR3020 v3 menjadi router saku dengan OpenWrt 24.10 dan Tomato Tunnel Lite: dari ubahan hardware, pasang firmware, sampai menjalankan sistem lengkap dari flashdisk.
 
 > [!WARNING]
 > **Risiko ditanggung sendiri.** Membongkar router, menyolder, dan memasang firmware pihak ketiga bisa merusak router dan menghilangkan garansi. Semua yang ditulis di sini dicoba di satu unit milik sendiri. Hasil di unit lain bisa berbeda.
@@ -12,8 +12,8 @@ Catatan perjalanan mengubah TP-Link TL-MR3020 v3 menjadi router saku dengan Open
 1. [Jumper 5V langsung ke USB-A](docs/01-jumper-5v-usb.md)
 2. [Pasang firmware](docs/02-pasang-firmware.md)
 3. [Tomato Tunnel Lite](docs/03-tomato-tunnel-lite.md)
-4. [Exroot dan swap di flashdisk](docs/04-exroot-swap.md)
-5. [Paket tambahan](docs/05-paket-tambahan.md)
+4. [Flashdisk](docs/04-image-flashdisk.md)
+5. [Menu setup dan paket tambahan](docs/05-paket-tambahan.md)
 
 ## Router ini
 
@@ -29,36 +29,48 @@ Catatan perjalanan mengubah TP-Link TL-MR3020 v3 menjadi router saku dengan Open
 
 Cek stiker di bawah router: semua yang ada di sini **hanya untuk v3**.
 
-## Pilihan firmware
+## Firmware
 
-| Firmware | Isi | Untuk siapa |
-|---|---|---|
-| **Standar** | OpenWrt 24.10 + LuCI + Tomato Tunnel Lite | Pakai langsung tanpa flashdisk |
-| **Exroot** | Standar + exroot + swap + opkg | Butuh paket tambahan (vnstat, watchcat, dan lain-lain) dan punya USB hub + flashdisk |
-| **Paket saja** | `luci-app-tomato-lite_<versi>_mipsel_24kc.ipk` | Sudah memakai OpenWrt 24.10 sendiri |
+| File | Isi |
+|---|---|
+| **Firmware** | OpenWrt 24.10, LuCI tema Argon, Tomato Tunnel Lite, menu terminal `setup`, dukungan flashdisk dan swap |
+| **Paket saja** | `luci-app-tomato-lite_<versi>_mipsel_24kc.ipk`, untuk yang sudah memakai OpenWrt 24.10 sendiri |
 
-Semua file ada di [Releases](../../releases) beserta `sha256sums`. Firmware Exroot memakai kernel yang dibuild sendiri supaya swap bisa jalan, jadi kmod dari repo resmi OpenWrt tidak bisa dipasang di firmware itu (keterangannya di [Exroot dan swap](docs/04-exroot-swap.md)).
+Cara kerjanya: Firmware dipasang sekali ke flash router. Kalau flashdisk yang sudah disiapkan tercolok, router menyala dari flashdisk dengan ruang beberapa GB dan swap 512 MB, lalu paket tambahan bisa dipasang lewat menu `setup`. Kalau tidak ada flashdisk, router tetap menyala dari flash dengan isi Firmware saja.
+
+Semua file ada di [Releases](../../releases) beserta `sha256sums`. Firmware memakai kernel yang dibuild sendiri supaya swap dan flashdisk bisa jalan, jadi kmod dari repo resmi OpenWrt tidak bisa dipasang (keterangannya di [Flashdisk](docs/04-image-flashdisk.md)).
 
 ## Pengaturan bawaan
 
 | | |
 |---|---|
 | LuCI | http://192.168.1.1, user `root`, tanpa password |
+| Hostname | `MR3020` |
 | WiFi | `Tomato-WRT`, password `tomatowrt` |
 | Internet | USB tethering Android (`usb0`) atau modem HiLink (`eth1`) |
 | Port Ethernet | LAN |
 | Tomato Tunnel Lite | Mati sampai akun diisi dan Start ditekan |
+| Menu terminal | ketik `setup` setelah masuk SSH |
+| Listrik | adaptor minimal 2 A kalau memakai flashdisk |
 
 ## Isi repo
 
 | Folder | Isi |
 |---|---|
 | `docs/` | Tulisan jurnal dan gambar |
-| `firmware/standar/` | Daftar paket dan file tambahan firmware Standar |
-| `firmware/exroot/` | Konfigurasi kernel dan paket firmware Exroot |
+| `firmware/flash/` | Konfigurasi, tampilan, dan file tambahan Firmware (`files/`) |
+| `firmware/flashdisk/` | Catatan flashdisk |
+| `menu/` | Versi dan sha256 menu `setup` untuk Update Menu |
 | `paket/` | Pembuat paket `luci-app-tomato-lite` |
-| `tools/` | Alat flash (TFTP, sysupgrade) dan skrip exroot |
+| `tools/` | Siapkan flashdisk dari laptop, rilis menu |
 
 ## Lisensi
 
 Tulisan dan skrip di repo ini: Apache-2.0. Tomato Tunnel Lite: freeware, bebas dipakai dan dibagikan. OpenWrt: GPL-2.0.
+
+Terima kasih kepada:
+
+| | |
+|---|---|
+| Tema LuCI Argon | jerrykuku, Apache-2.0 |
+| Wallpaper login (Magic Cliffs Environment) | ansimuz, CC0, [opengameart.org](https://opengameart.org/content/magic-cliffs-environment) |

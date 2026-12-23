@@ -1,0 +1,61 @@
+mr3020_has_sd() {
+	ls /sys/block 2>/dev/null | grep -q '^sd'
+}
+
+mr3020_usb_state() {
+	local d c seen=none
+	for d in /sys/bus/usb/devices/[0-9]*-[0-9]*:*; do
+		[ -e "$d/bInterfaceClass" ] || continue
+		read c < "$d/bInterfaceClass"
+		[ "$c" = 08 ] && { echo storage; return; }
+		seen=other
+	done
+	echo $seen
+}
+
+mr3020_usb_rebind() {
+	local drv D d n
+	for drv in ehci-platform ohci-platform; do
+		D=/sys/bus/platform/drivers/$drv
+		for d in /sys/bus/platform/devices/*; do
+			n=${d##*/}
+			case "$n" in *ehci*|*ohci*) ;; *) continue ;; esac
+			[ -e "$D/$n" ] && echo "$n" > "$D/unbind"
+		done
+	done
+	sleep 1
+	for drv in ehci-platform ohci-platform; do
+		D=/sys/bus/platform/drivers/$drv
+		for d in /sys/bus/platform/devices/*; do
+			n=${d##*/}
+			case "$drv:$n" in ehci-platform:*ehci*|ohci-platform:*ohci*) ;; *) continue ;; esac
+			[ -e "$D/$n" ] || echo "$n" > "$D/bind" 2>/dev/null
+		done
+	done
+}
+
+mr3020_usb_wait() {
+	local i=0 st
+	grep -q "MR3020ROOT" /etc/config/fstab 2>/dev/null || return 0
+	/sbin/kmodloader /etc/modules-boot.d/ >/dev/null 2>&1
+	while [ $i -lt 10 ]; do
+		mr3020_has_sd && return 0
+		st=$(mr3020_usb_state)
+		[ "$st" = other ] && [ $i -ge 3 ] && return 0
+		[ "$st" = none ] && [ $i -ge 5 ] && break
+		sleep 1
+		i=$((i + 1))
+	done
+	mr3020_has_sd && return 0
+	[ "$(mr3020_usb_state)" = none ] || return 0
+	echo "- mr3020: usb reset -"
+	mr3020_usb_rebind
+	i=0
+	while [ $i -lt 8 ]; do
+		mr3020_has_sd && { sleep 1; return 0; }
+		sleep 1
+		i=$((i + 1))
+	done
+}
+
+[ "$INITRAMFS" = "1" ] || boot_hook_add preinit_main mr3020_usb_wait

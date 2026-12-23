@@ -1,0 +1,39 @@
+{
+	"luci-app-tomato-lite": {
+		"description": "Grant access to Tomato Tunnel Lite",
+		"read": {
+			"file": {
+				"/usr/bin/tomato-lite status": [
+					"exec"
+				],
+				"/sbin/logread -e tomato-lite -l 40": [
+					"exec"
+				]
+			},
+			"uci": [
+				"tomato-lite"
+			],
+			"ubus": {
+				"system": [
+					"board"
+				]
+			}
+		},
+		"write": {
+			"file": {
+				"/etc/init.d/tomato-lite turnon": [
+					"exec"
+				],
+				"/etc/init.d/tomato-lite turnoff": [
+					"exec"
+				],
+				"/etc/init.d/tomato-lite restart": [
+					"exec"
+				]
+			},
+			"uci": [
+				"tomato-lite"
+			]
+		}
+	}
+}

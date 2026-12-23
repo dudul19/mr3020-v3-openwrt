@@ -1,0 +1,77 @@
+#!/bin/sh
+
+if [ "$(uci -q get network.globals.mr3020_wan)" != "1" ]; then
+	wan_dev=$(uci -q get network.wan.device)
+	if [ -n "$wan_dev" ] && [ "$wan_dev" != "usb0" ] && ! uci -q get network.wanb >/dev/null; then
+		uci batch <<-UCI
+	set network.wanb=interface
+	set network.wanb.proto='dhcp'
+	set network.wanb.device='$wan_dev'
+	set network.wanb.metric='20'
+	UCI
+	fi
+	uci -q delete network.wan6
+	uci batch <<-UCI
+	set network.wan=interface
+	set network.wan.proto='dhcp'
+	set network.wan.device='usb0'
+	set network.wan.metric='10'
+	UCI
+	uci -q get network.hilink >/dev/null || uci batch <<-UCI
+	set network.hilink=interface
+	set network.hilink.proto='dhcp'
+	set network.hilink.device='eth1'
+	set network.hilink.metric='15'
+	UCI
+	uci -q set network.globals.mr3020_wan='1'
+	uci commit network
+fi
+
+zone=$(uci show firewall | sed -n "s/^firewall\.\([^.]*\)\.name='wan'$/\1/p" | head -1)
+if [ -n "$zone" ]; then
+	uci -q del_list firewall.$zone.network='wan6'
+	for n in wan hilink wanb; do
+		uci -q get network.$n >/dev/null || continue
+		uci -q get firewall.$zone.network | grep -qw $n || uci add_list firewall.$zone.network=$n
+	done
+	uci commit firewall
+fi
+
+if ! uci -q get system.led_internet >/dev/null; then
+	for l in green:3g green:usb; do
+		[ -d "/sys/class/leds/$l" ] || continue
+		uci batch <<-UCI
+		set system.led_internet=led
+		set system.led_internet.name='internet'
+		set system.led_internet.sysfs='$l'
+		set system.led_internet.trigger='netdev'
+		set system.led_internet.dev='usb0'
+		set system.led_internet.mode='link tx rx'
+		UCI
+		uci commit system
+		break
+	done
+fi
+
+[ -s /etc/config/wireless ] || /sbin/wifi config >/dev/null 2>&1
+if [ "$(uci -q get wireless.default_radio0.ssid)" = "OpenWrt" ]; then
+	uci batch <<UCI
+set wireless.radio0.disabled='0'
+set wireless.radio0.country='ID'
+set wireless.default_radio0.ssid='Tomato-WRT'
+set wireless.default_radio0.encryption='psk2'
+set wireless.default_radio0.key='tomatowrt'
+UCI
+	uci commit wireless
+fi
+
+uci -q set dhcp.@dnsmasq[0].cachesize='150'
+uci commit dhcp
+
+uci -q set system.@system[0].hostname='MR3020'
+uci -q set system.@system[0].zonename='Asia/Jakarta'
+uci -q set system.@system[0].timezone='WIB-7'
+uci -q set system.@system[0].log_size='32'
+uci commit system
+
+exit 0

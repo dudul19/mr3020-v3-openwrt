@@ -1,0 +1,113 @@
+#!/bin/sh
+
+. /usr/lib/mr3020/ui.sh
+
+SWAP_MB="${SWAP_MB:-512}"
+M=/tmp/mr3020-flashdisk
+MENU=0
+[ "$1" = --menu ] && { MENU=1; shift; }
+
+die() {
+	ui_text "$CR" "$1"
+	exit 1
+}
+
+disks() {
+	for b in /sys/block/sd*; do
+		[ -e "$b" ] && echo "${b##*/}"
+	done
+}
+
+trim() { tr -s ' ' | sed 's/^ //;s/ $//'; }
+
+[ "$(id -u)" = 0 ] || die "Jalankan sebagai root."
+
+ui_clear
+ui_head "Siapkan Flashdisk"
+ui_eq
+
+command -v mkfs.ext4 >/dev/null || die "mkfs.ext4 tidak ada di firmware ini."
+
+DEV="$1"
+if [ -z "$DEV" ]; then
+	set -- $(disks)
+	[ $# -gt 0 ] || die "Flashdisk tidak terdeteksi. Colok flashdisk lalu coba lagi."
+	[ $# -eq 1 ] || die "Ada lebih dari satu flashdisk ($*). Pakai: siapkan-flashdisk /dev/sdX"
+	DEV="/dev/$1"
+fi
+[ -b "$DEV" ] || die "$DEV tidak ada."
+N="${DEV##*/}"
+
+if grep -q "^/dev/$N[0-9]* /overlay " /proc/mounts || grep -q "^/dev/$N[0-9]* / " /proc/mounts; then
+	die "Router sedang berjalan dari $DEV. Cabut flashdisk, restart router, lalu jalankan lagi."
+fi
+
+size=$(( $(cat /sys/block/$N/size) / 2048 ))
+[ "$size" -ge 1024 ] || die "Flashdisk terlalu kecil (${size} MB). Minimal 1 GB."
+
+name="$(cat /sys/block/$N/device/vendor /sys/block/$N/device/model 2>/dev/null | tr '\n' ' ' | trim)"
+parts=$(block info 2>/dev/null | grep -c "^/dev/$N")
+fs=$(block info 2>/dev/null | grep "^/dev/$N" | sed -n 's/.*TYPE="\([^"]*\)".*/\1/p' | sort -u | tr '\n' ' ' | trim)
+
+ui_row flashdisk "$(printf %s "${name:-$N}" | cut -c1-24)"
+ui_row ukuran "$(ui_size $((size * 1024)))"
+if [ "$parts" -gt 0 ]; then ui_row "isi sekarang" "${fs:-?}, $parts partisi"; else ui_row "isi sekarang" kosong; fi
+ui_ds
+ui_text "$CR" "SEMUA ISI flashdisk akan dihapus."
+echo "Akan dibuat:"
+ui_row "${N}1 swap" "$SWAP_MB MB"
+ui_row "${N}2 ext4" sisanya
+ui_row "pengaturan router" "ikut disalin"
+ui_ds
+printf 'ketik HAPUS untuk lanjut: '
+read -r ok
+[ "$ok" = HAPUS ] || die "Dibatalkan."
+ui_blank
+
+for p in /dev/$N[0-9]*; do
+	[ -b "$p" ] || continue
+	swapoff "$p" 2>/dev/null
+	umount "$p" 2>/dev/null
+done
+grep -q "^/dev/$N" /proc/mounts && die "Partisi flashdisk masih terpakai."
+
+dd if=/dev/zero of="$DEV" bs=512 count=2048 2>/dev/null
+printf 'o\nn\np\n1\n\n+%sM\nt\n82\nn\np\n2\n\n\nw\n' "$SWAP_MB" | fdisk "$DEV" >/dev/null 2>&1
+sync
+sleep 2
+i=0
+while [ ! -b "${DEV}2" ] && [ $i -lt 10 ]; do sleep 1; i=$((i + 1)); done
+[ -b "${DEV}2" ] || die "Partisi baru tidak muncul. Cabut-colok flashdisk lalu coba lagi."
+ui_row "membuat partisi" ✓ "$CG"
+
+mkswap -L MR3020SWAP "${DEV}1" >/dev/null || die "Gagal membuat swap."
+ui_row "membuat swap" ✓ "$CG"
+
+printf 'format ext4 %s...%s\r' "$CD" "$C0"
+mkfs.ext4 -q -F -L MR3020ROOT "${DEV}2" || die "Gagal format ext4."
+ui_row "format ext4" ✓ "$CG"
+
+mkdir -p "$M"
+mount -t ext4 "${DEV}2" "$M" || die "Gagal mount ${DEV}2."
+mkdir -p "$M/upper" "$M/work"
+if [ -d /overlay/upper ]; then
+	cp -a /overlay/upper/. "$M/upper/" || { umount "$M"; die "Gagal menyalin pengaturan."; }
+	rm -f "$M/upper/etc/.extroot-uuid"
+fi
+sync
+umount "$M"
+rmdir "$M"
+ui_row "menyalin pengaturan" ✓ "$CG"
+ui_ds
+
+if [ $MENU = 1 ]; then
+	printf '%sSelesai.%s Router restart dalam 5 detik\n' "$CG" "$C0"
+	echo "lalu pindah ke flashdisk."
+	ui_text "$CD" "Ctrl+C untuk batal restart."
+	sleep 5
+	reboot
+	exit 0
+fi
+
+printf '%sSelesai.%s Restart router supaya\n' "$CG" "$C0"
+echo "sistem pindah ke flashdisk: reboot"
