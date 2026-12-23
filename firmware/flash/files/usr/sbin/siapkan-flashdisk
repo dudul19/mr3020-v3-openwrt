@@ -8,7 +8,7 @@ MENU=0
 [ "$1" = --menu ] && { MENU=1; shift; }
 
 die() {
-	ui_text "$CR" "$1"
+	ui_say "$1"
 	exit 1
 }
 
@@ -53,13 +53,13 @@ ui_row flashdisk "$(printf %s "${name:-$N}" | cut -c1-24)"
 ui_row ukuran "$(ui_size $((size * 1024)))"
 if [ "$parts" -gt 0 ]; then ui_row "isi sekarang" "${fs:-?}, $parts partisi"; else ui_row "isi sekarang" kosong; fi
 ui_ds
-ui_text "$CR" "SEMUA ISI flashdisk akan dihapus."
-echo "Akan dibuat:"
+ui_say "SEMUA ISI flashdisk akan dihapus."
+ui_say "Akan dibuat:"
 ui_row "${N}1 swap" "$SWAP_MB MB"
 ui_row "${N}2 ext4" sisanya
-ui_row "pengaturan router" "ikut disalin"
+ui_row "pengaturan" "ikut disalin"
 ui_ds
-printf 'ketik HAPUS untuk lanjut: '
+printf '  ketik HAPUS untuk lanjut: '
 read -r ok
 [ "$ok" = HAPUS ] || die "Dibatalkan."
 ui_blank
@@ -78,14 +78,14 @@ sleep 2
 i=0
 while [ ! -b "${DEV}2" ] && [ $i -lt 10 ]; do sleep 1; i=$((i + 1)); done
 [ -b "${DEV}2" ] || die "Partisi baru tidak muncul. Cabut-colok flashdisk lalu coba lagi."
-ui_row "membuat partisi" ✓ "$CG"
+ui_row partisi selesai
 
 mkswap -L MR3020SWAP "${DEV}1" >/dev/null || die "Gagal membuat swap."
-ui_row "membuat swap" ✓ "$CG"
+ui_row swap selesai
 
-printf 'format ext4 %s...%s\r' "$CD" "$C0"
+ui_wait "format ext4"
 mkfs.ext4 -q -F -L MR3020ROOT "${DEV}2" || die "Gagal format ext4."
-ui_row "format ext4" ✓ "$CG"
+ui_row "format ext4" selesai
 
 mkdir -p "$M"
 mount -t ext4 "${DEV}2" "$M" || die "Gagal mount ${DEV}2."
@@ -97,17 +97,17 @@ fi
 sync
 umount "$M"
 rmdir "$M"
-ui_row "menyalin pengaturan" ✓ "$CG"
+ui_row "salin" selesai
 ui_ds
 
 if [ $MENU = 1 ]; then
-	printf '%sSelesai.%s Router restart dalam 5 detik\n' "$CG" "$C0"
-	echo "lalu pindah ke flashdisk."
-	ui_text "$CD" "Ctrl+C untuk batal restart."
+	ui_say "Selesai. Router restart dalam 5 detik"
+	ui_say "lalu pindah ke flashdisk."
+	ui_say "Ctrl+C untuk batal restart."
 	sleep 5
 	reboot
 	exit 0
 fi
 
-printf '%sSelesai.%s Restart router supaya\n' "$CG" "$C0"
-echo "sistem pindah ke flashdisk: reboot"
+ui_say "Selesai. Restart router supaya"
+ui_say "sistem pindah ke flashdisk: reboot"

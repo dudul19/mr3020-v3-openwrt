@@ -1,4 +1,4 @@
-28057d23fa6c65ae4cb797ae751ec413a3488961dfebc393d39962b58eb28b46  firmware/flash/files/usr/bin/setup
-58d158d26bdc27ffb35ae840272eb7aed622079eb22c13a45b1c34e264b6e238  firmware/flash/files/usr/lib/mr3020/ui.sh
-4c59ba228d61bfd7d565d3e6164b0fc1e563d2c7ff6f350a5a8aa27a438abad7  firmware/flash/files/usr/sbin/siapkan-flashdisk
-2c13787a69e025f9652149b6ee5a8c7ef2da349ae04e2f4bb361691a3e271518  firmware/flash/files/usr/share/mr3020/catalog
+f80ba04277b2f0a3e6be9e04c3c3e17f986e6b6545f372d7927261a4b1ea4edd  firmware/flash/files/usr/bin/setup
+18c3d67d02e0885856f0753a5397672b5b0ca4b1494ca810fbfdf66ff1e5b77b  firmware/flash/files/usr/lib/mr3020/ui.sh
+c2d91a97e948d4f839bc78072f02fc609678af91dd8cd62ab23b5fc86eeb98ac  firmware/flash/files/usr/sbin/siapkan-flashdisk
+f4efb723f38d32a67bb625111d504d34b3f1ee8c9bf877271fd2c4ddd1cd36c2  firmware/flash/files/usr/share/mr3020/catalog

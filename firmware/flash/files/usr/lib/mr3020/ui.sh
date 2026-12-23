@@ -1,17 +1,6 @@
 E=$(printf '\033')
-C0="$E[0m"
-CD="$E[38;2;125;136;147m"
-CA="$E[38;2;46;196;182m"
-CH="$E[1;38;2;255;255;255m"
-CG="$E[38;2;95;211;138m"
-CY="$E[38;2;232;176;74m"
-CR="$E[38;2;255;112;112m"
-CB="$E[38;2;127;184;255m"
-W=40
 
-ui_len() {
-	printf %s "$1" | sed 's/✓/x/g;s/·/x/g;s/›/x/g;s/═/x/g;s/┄/x/g;s/▌/x/g' | awk '{ n += length($0) } END { print n + 0 }'
-}
+W=40
 
 ui_rep() {
 	local c="$1" n="$2" s=""
@@ -20,41 +9,32 @@ ui_rep() {
 }
 
 ui_clear() { printf '%s[H%s[2J' "$E" "$E"; }
-ui_eq() { printf '%s%s%s\n' "$CA" "$(ui_rep ═ $W)" "$C0"; }
-ui_ds() { printf '%s%s%s\n' "$CD" "$(ui_rep ┄ $W)" "$C0"; }
-ui_text() { printf '%s%s%s\n' "$1" "$2" "$C0"; }
+ui_line() { ui_rep - $W; echo; }
+ui_eq() { ui_line; }
+ui_ds() { ui_line; }
+ui_say() {
+	printf '%s\n' "$*" | awk '{
+		n = split($0, w, " "); l = ""
+		for (i = 1; i <= n; i++) {
+			if (l != "" && length(l) + 1 + length(w[i]) > 38) { print "  " l; l = w[i] }
+			else l = (l == "" ? w[i] : l " " w[i])
+		}
+		print "  " l }'
+}
+ui_text() { ui_say "$2"; }
 ui_blank() { echo; }
-
-ui_head() {
-	local n=$((W - $(ui_len "$1") - $(ui_len "$2")))
-	[ $n -lt 1 ] && n=1
-	printf '%s%s%s%s%s%s%s\n' "$CH" "$1" "$C0" "$(ui_rep ' ' $n)" "$CD" "$2" "$C0"
-}
-
-ui_row() {
-	local n=$((W - $(ui_len "$1") - $(ui_len "$2") - 2))
-	[ $n -lt 1 ] && n=1
-	printf '%s %s%s%s %s%s%s\n' "$1" "$CD" "$(ui_rep · $n)" "$C0" "${3:-}" "$2" "$C0"
-}
-
-ui_item() {
-	local k="[$1]"
-	if [ -z "$3" ]; then
-		printf '%s%s%s %s\n' "$CA" "$k" "$C0" "$2"
-		return
-	fi
-	local n=$((W - ${#k} - $(ui_len "$2") - $(ui_len "$3") - 3))
-	[ $n -lt 1 ] && n=1
-	printf '%s%s%s %s %s%s%s %s%s%s\n' "$CA" "$k" "$C0" "$2" "$CD" "$(ui_rep · $n)" "$C0" "${4:-$CD}" "$3" "$C0"
-}
+ui_head() { ui_line; ui_say "$1${2:+ $2}"; }
+ui_row() { printf '  %-13s%s\n' "$1" "$2"; }
+ui_item() { printf '  %s) %s%s\n' "$1" "$2" "${3:+ [$3]}"; }
+ui_wait() { printf '  %-13s...\r' "$1"; }
 
 ui_ask() {
-	printf '%s' "$1"
+	printf '  %s' "$1"
 	read -r ANS
 }
 
 ui_pause() {
-	printf '%senter untuk kembali%s' "$CD" "$C0"
+	printf '  enter untuk kembali'
 	read -r _
 }
 

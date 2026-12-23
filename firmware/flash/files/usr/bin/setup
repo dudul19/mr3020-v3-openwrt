@@ -2,7 +2,7 @@
 
 . /usr/lib/mr3020/ui.sh
 
-VER=1.1
+VER=1.0
 LOG=/tmp/mr3020-setup.log
 
 REPO=${MR3020_REPO:-https://raw.githubusercontent.com/dudul19/mr3020-v3-openwrt/main}
@@ -109,29 +109,26 @@ cpu_pct() {
 }
 
 screen_main() {
-	local where wc net nc
+	local where net sw
 	ui_clear
-	if on_flashdisk; then where=flashdisk; wc=$CG; else where="flash internal"; wc=; fi
-	if online; then net=online; nc=$CG; else net=offline; nc=$CY; fi
+	if on_flashdisk; then where=flashdisk; else where=internal; fi
+	if online; then net=online; else net=offline; fi
+	sw=$(free | awk '/Swap:/ { if ($2 == 0) print "swap mati"; else printf "swap %d/%d MB", $3 / 1024, $2 / 1024 }')
 	ui_head "MR3020 Setup" "$VER"
-	ui_eq
-	ui_row model "$(cat /tmp/sysinfo/model 2>/dev/null | sed 's/^TP-Link //')"
-	ui_row firmware "$(. /etc/openwrt_release; echo "OpenWrt $DISTRIB_RELEASE")"
-	ui_row sistem "$where" "$wc"
-	ui_row ruang "$(ui_size "$(free_kb)") bebas"
-	ui_row ram "$(ram_line)"
-	ui_row swap "$(swap_line)"
-	ui_row internet "$net" "$nc"
-	ui_ds
+	ui_line
+	ui_say "$(cat /tmp/sysinfo/model 2>/dev/null | sed 's/^TP-Link //') | $(. /etc/openwrt_release; echo "OpenWrt $DISTRIB_RELEASE")"
+	ui_say "$where | $(ui_size "$(free_kb)") bebas | $net"
+	ui_say "$(free | awk '/Mem:/ { printf "ram %d/%d MB", ($2 - $7) / 1024, $2 / 1024 }') | $sw"
+	ui_line
 	ui_item 1 "Siapkan Flashdisk"
-	ui_item 2 "Paket Tambahan" "$(count_installed) terpasang"
+	ui_item 2 "Paket Tambahan" "$(count_installed)"
 	ui_item 3 "Hapus Paket"
 	ui_item 4 "Status Lengkap"
 	ui_item 5 "Update Menu"
 	ui_item 6 "About"
 	ui_item 0 "Keluar"
-	ui_eq
-	ui_ask "pilih [0-6]: "
+	ui_line
+	ui_ask "pilih: "
 }
 
 screen_addons() {
@@ -146,33 +143,25 @@ screen_addons() {
 		last=
 		while IFS='|' read -r id label grp src pkgs heavy luci files desc; do
 			i=$((i + 1))
-			[ "$grp" != "$last" ] && ui_text "$CD" "$grp" && last=$grp
-			if is_installed "$pkgs"; then mark="$CG✓"
-			elif [ "$heavy" = 1 ]; then mark="$CY!"
-			else mark=" "; fi
-			addon_line "$i" "$label" "$src" "$mark"
+			[ "$grp" != "$last" ] && ui_say "# $grp" && last=$grp
+			if is_installed "$pkgs"; then mark="[x]"
+			elif [ "$heavy" = 1 ]; then mark="[!]"
+			else mark="[ ]"; fi
+			printf '  %2d) %s %-20s%s\n' "$i" "$mark" "$label" "$src"
 		done <<EOT
 $(cat_records)
 EOT
-		ui_ds
-		printf '%s✓%s terpasang  %s!%s butuh flashdisk+swap%s\n' "$CG" "$CD" "$CY" "$CD" "$C0"
+		ui_line
+		ui_say "[x] terpasang  [!] butuh flashdisk"
 		ui_item 0 Kembali
 		ui_eq
-		ui_ask "pilih nomor: "
+		ui_ask "pilih: "
 		case "$ANS" in
 			0|"") return ;;
 			*[!0-9]*) ;;
 			*) [ "$ANS" -ge 1 ] && [ "$ANS" -le "$i" ] && screen_detail "$ANS" ;;
 		esac
 	done
-}
-
-addon_line() {
-	local k="[$1]" sc=$CD
-	[ "$3" = github ] && sc=$CB
-	local n=$((W - ${#k} - $(ui_len "$2") - ${#3} - 5))
-	[ $n -lt 1 ] && n=1
-	printf '%s%s%s %s %s%s%s %s%s%s %s%s\n' "$CA" "$k" "$C0" "$2" "$CD" "$(ui_rep · $n)" "$C0" "$sc" "$3" "$C0" "$4" "$C0"
 }
 
 screen_detail() {
@@ -185,41 +174,41 @@ EOT
 	[ "$src" = github ] && [ -z "$files" ] && ready=
 	installed_list
 	ui_clear
-	ui_head "$label" "$src"
+	ui_head "$label"
 	ui_eq
-	if [ "$src" = github ]; then ui_row sumber "github.com/dudul19" "$CB"; else ui_row sumber "repo OpenWrt 24.10"; fi
-	[ "$heavy" = 1 ] && ui_row butuh "flashdisk + swap" "$CY"
-	if [ -z "$ready" ]; then ui_row status "segera tersedia" "$CY"
-	elif is_installed "$pkgs"; then ui_row status terpasang "$CG"
-	else ui_row status "belum terpasang" "$CD"; fi
+	if [ "$src" = github ]; then ui_row sumber "github.com/dudul19"; else ui_row sumber "repo OpenWrt 24.10"; fi
+	[ "$heavy" = 1 ] && ui_row butuh "flashdisk + swap"
+	if [ -z "$ready" ]; then ui_row status "segera tersedia"
+	elif is_installed "$pkgs"; then ui_row status terpasang
+	else ui_row status "belum terpasang"; fi
 	ui_ds
-	printf '%b\n' "$desc"
+	printf '%b\n' "$desc" | sed 's/^/  /'
 	if [ -n "$ready" ]; then
 		ui_blank
-		ui_text "$CD" "Paket:"
-		for p in $pkgs; do echo "$p"; done
+		ui_say "Paket:"
+		for p in $pkgs; do ui_say "$p"; done
 	fi
 	ui_ds
 	if [ -z "$ready" ]; then
-		ui_text "$CD" "Paket ini sedang disiapkan untuk"
-		ui_text "$CD" "MR3020 dan belum bisa dipasang."
+		ui_say "Paket ini sedang disiapkan untuk"
+		ui_say "MR3020 dan belum bisa dipasang."
 		ui_item 0 Kembali
 		ui_eq
-		ui_ask "pilih [0]: "
+		ui_ask "pilih: "
 		return
 	fi
 	if is_installed "$pkgs"; then
 		ui_item 1 Hapus
 		ui_item 0 Kembali
 		ui_eq
-		ui_ask "pilih [0-1]: "
+		ui_ask "pilih: "
 		[ "$ANS" = 1 ] && do_remove "$label" "$pkgs"
 		return
 	fi
 	ui_item 1 Pasang
 	ui_item 0 Kembali
 	ui_eq
-	ui_ask "pilih [0-1]: "
+	ui_ask "pilih: "
 	[ "$ANS" = 1 ] || return
 	if [ "$heavy" = 1 ] && ! on_flashdisk; then
 		screen_noflash "$label" "$src"
@@ -230,26 +219,26 @@ EOT
 
 screen_noflash() {
 	ui_clear
-	ui_head "$1" "$2"
+	ui_head "$1"
 	ui_eq
-	ui_text "$CY" "! Paket ini butuh flashdisk + swap."
+	ui_say "[!] Paket ini butuh flashdisk + swap."
 	ui_blank
-	echo "Router sekarang jalan dari flash"
-	echo "internal (sisa $(ui_size "$(free_kb)")). Siapkan"
-	echo "flashdisk dulu lewat menu [1]."
+	ui_say "Router sekarang jalan dari flash"
+	ui_say "internal (sisa $(ui_size "$(free_kb)"))."
+	ui_say "Siapkan flashdisk dulu lewat menu 1."
 	ui_ds
 	ui_item 1 "Siapkan Flashdisk sekarang"
 	ui_item 0 Kembali
 	ui_eq
-	ui_ask "pilih [0-1]: "
+	ui_ask "pilih: "
 	[ "$ANS" = 1 ] && screen_flashdisk
 }
 
 step_fail() {
-	ui_row "$1" gagal "$CR"
+	ui_row "$1" gagal
 	ui_ds
-	ui_text "$CR" "$2"
-	[ -s "$LOG" ] && tail -n 4 "$LOG" | cut -c1-$W
+	ui_say "$2"
+	[ -s "$LOG" ] && tail -n 4 "$LOG" | cut -c1-38 | sed 's/^/  /'
 	ui_blank
 	ui_pause
 }
@@ -277,47 +266,47 @@ do_install() {
 	ui_clear
 	ui_head "Memasang $label"
 	ui_eq
-	if on_flashdisk; then ui_row "cek sistem" "flashdisk ✓" "$CG"; else ui_row "cek sistem" "flash internal" ; fi
+	if on_flashdisk; then ui_row "cek sistem" "flashdisk"; else ui_row "cek sistem" "flash internal"; fi
 	fk=$(free_kb)
 	if [ "${fk:-0}" -lt 400 ]; then step_fail "cek ruang" "Ruang tinggal $(ui_size "$fk")."; return; fi
-	ui_row "cek ruang" "$(ui_size "$fk") ✓" "$CG"
+	ui_row "cek ruang" "$(ui_size "$fk")"
 	if ! online; then step_fail "cek internet" "Router belum terhubung ke internet."; return; fi
-	ui_row "cek internet" "online ✓" "$CG"
+	ui_row "cek internet" "online"
 	if lists_fresh; then
-		ui_row "daftar paket" "sudah baru ✓" "$CG"
+		ui_row "daftar paket" "sudah baru"
 	else
-		printf 'daftar paket %s...%s\r' "$CD" "$C0"
+		ui_wait "daftar paket"
 		if ! opkg update >"$LOG" 2>&1; then step_fail "daftar paket" "Gagal mengunduh daftar paket."; return; fi
-		ui_row "daftar paket" "diperbarui ✓" "$CG"
+		ui_row "daftar paket" "diperbarui"
 	fi
 	if [ -n "$files" ]; then
-		printf 'unduh github %s...%s\r' "$CD" "$C0"
+		ui_wait "unduh github"
 		get_ipks "$files"
 		rc=$?
 		[ $rc = 0 ] || rm -rf "$TMPD"
 		[ $rc = 1 ] && { step_fail "unduh github" "Gagal mengunduh dari GitHub."; return; }
 		[ $rc = 2 ] && { step_fail "cek sha256" "File rusak atau tidak cocok."; return; }
-		ui_row "unduh github" "sha256 ✓" "$CG"
-		printf 'pasang %s...%s\r' "$CD" "$C0"
+		ui_row "unduh github" "sha256 cocok"
+		ui_wait "pasang"
 		opkg install "$TMPD"/*.ipk >"$LOG" 2>&1
 		rc=$?
 		rm -rf "$TMPD"
 		[ $rc = 0 ] || { step_fail "pasang" "Pemasangan gagal."; return; }
 	else
-		printf 'unduh & pasang %s...%s\r' "$CD" "$C0"
+		ui_wait "unduh & pasang"
 		if ! opkg install $pkgs >"$LOG" 2>&1; then step_fail "pasang" "Pemasangan gagal."; return; fi
 	fi
-	ui_row "pasang" "selesai ✓" "$CG"
+	ui_row "pasang" "selesai"
 	rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache 2>/dev/null
 	ui_ds
 	if [ "${luci#cmd:}" != "$luci" ]; then
-		printf '%sSelesai.%s Jalankan di terminal:\n' "$CG" "$C0"
-		echo "${luci#cmd:}"
+		ui_say "Selesai. Jalankan di terminal:"
+		ui_say "${luci#cmd:}"
 	elif [ -n "$luci" ]; then
-		printf '%sSelesai.%s Buka di LuCI:\n' "$CG" "$C0"
-		echo "$luci"
+		ui_say "Selesai. Buka di LuCI:"
+		ui_say "$luci"
 	else
-		ui_text "$CG" "Selesai."
+		ui_say "Selesai."
 	fi
 	ui_blank
 	ui_pause
@@ -327,12 +316,12 @@ do_remove() {
 	ui_clear
 	ui_head "Menghapus $1"
 	ui_eq
-	printf 'hapus %s...%s\r' "$CD" "$C0"
+	ui_wait "hapus"
 	if ! opkg remove --autoremove $2 >"$LOG" 2>&1; then step_fail hapus "Gagal menghapus paket."; return; fi
-	ui_row hapus "selesai ✓" "$CG"
+	ui_row hapus "selesai"
 	rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache 2>/dev/null
 	ui_ds
-	ui_text "$CG" "Selesai."
+	ui_say "Selesai."
 	ui_blank
 	ui_pause
 }
@@ -344,7 +333,7 @@ screen_remove() {
 		installed_list
 		ui_head "Hapus Paket"
 		ui_eq
-		ui_text "$CD" "paket tambahan yang terpasang"
+		ui_say "paket tambahan yang terpasang"
 		i=0
 		n=0
 		map=
@@ -357,13 +346,13 @@ screen_remove() {
 		done <<EOT
 $(cat_records)
 EOT
-		[ $n -eq 0 ] && echo "Belum ada paket tambahan."
+		[ $n -eq 0 ] && ui_say "Belum ada paket tambahan."
 		ui_ds
-		ui_text "$CD" "Paket bawaan firmware tidak bisa"
-		ui_text "$CD" "dihapus dari menu ini."
+		ui_say "Paket bawaan firmware tidak bisa"
+		ui_say "dihapus dari menu ini."
 		ui_item 0 Kembali
 		ui_eq
-		ui_ask "pilih nomor: "
+		ui_ask "pilih: "
 		[ "$ANS" = 0 ] || [ -z "$ANS" ] && return
 		for m in $map; do
 			[ "${m%%:*}" = "$ANS" ] || continue
@@ -390,7 +379,7 @@ screen_status() {
 	ui_ds
 	if on_flashdisk; then
 		ov=$(awk '$2 == "/overlay" { sub("/dev/", "", $1); print $1 }' /proc/mounts)
-		ui_row sistem "flashdisk $ov" "$CG"
+		ui_row sistem "flashdisk $ov"
 	else
 		ui_row sistem "flash internal"
 	fi
@@ -401,14 +390,14 @@ screen_status() {
 	ui_row lan "$(uci -q get network.lan.ipaddr)"
 	dev=$(ip route show default 2>/dev/null | awk '{ for (i = 1; i <= NF; i++) if ($i == "dev") { print $(i + 1); exit } }')
 	ui_row wan "${dev:-tidak ada}"
-	if online; then ui_row internet online "$CG"; else ui_row internet offline "$CY"; fi
+	if online; then ui_row internet online; else ui_row internet offline; fi
 	ssid=$(uci -q get wireless.default_radio0.ssid)
 	ifc=$(iwinfo 2>/dev/null | awk '/ESSID/ { print $1; exit }')
 	cl=0
 	[ -n "$ifc" ] && cl=$(iwinfo "$ifc" assoclist 2>/dev/null | grep -c dBm)
 	ui_row wifi "${ssid:--}, ${cl:-0} klien"
 	if pidof tomato-lite >/dev/null 2>&1; then tl=jalan; else tl=berhenti; fi
-	ui_row "tomato lite" "$tl" "$([ "$tl" = jalan ] && echo "$CG" || echo "$CD")"
+	ui_row "tomato lite" "$tl"
 	ui_eq
 	ui_pause
 }
@@ -425,12 +414,12 @@ screen_update() {
 	ui_head "Update Menu"
 	ui_eq
 	ui_row "versi menu" "$VER"
-	printf 'cek github %s...%s\r' "$CD" "$C0"
+	ui_wait "cek github"
 	if ! fetch "$REPO/menu/VERSION" /tmp/mr3020-ver 8; then
-		ui_row "cek github" gagal "$CR"
+		ui_row "cek github" gagal
 		ui_ds
-		ui_text "$CD" "Router belum terhubung ke internet"
-		ui_text "$CD" "atau GitHub tidak bisa dibuka."
+		ui_say "Router belum terhubung ke internet"
+		ui_say "atau GitHub tidak bisa dibuka."
 		ui_eq
 		ui_pause
 		return
@@ -438,26 +427,26 @@ screen_update() {
 	new=$(head -n 1 /tmp/mr3020-ver | tr -cd '0-9.')
 	rm -f /tmp/mr3020-ver
 	if ! newer "$new" "$VER"; then
-		ui_row "versi github" "$new ✓" "$CG"
+		ui_row "versi github" "$new"
 		ui_ds
-		ui_text "$CG" "Menu sudah versi terbaru."
+		ui_say "Menu sudah versi terbaru."
 		ui_eq
 		ui_pause
 		return
 	fi
-	ui_row "versi github" "$new" "$CG"
+	ui_row "versi github" "$new"
 	ui_ds
 	ui_item 1 "Update ke $new"
 	ui_item 0 Kembali
 	ui_eq
-	ui_ask "pilih [0-1]: "
+	ui_ask "pilih: "
 	[ "$ANS" = 1 ] && do_update "$new"
 }
 
 do_update() {
 	local sum path out n=0
 	ui_clear
-	ui_head "Update Menu" "$1"
+	ui_head "Update Menu $1"
 	ui_eq
 	rm -rf "$TMPD"
 	mkdir -p "$TMPD"
@@ -472,16 +461,16 @@ do_update() {
 		echo "$out ${path#$SRC}" >>"$TMPD/list"
 	done <"$TMPD/sums"
 	[ $n -gt 0 ] || { step_fail "unduh" "Daftar file kosong."; return; }
-	ui_row unduh "$n file ✓" "$CG"
+	ui_row unduh "$n file"
 	while read -r out dst; do
 		mkdir -p "${dst%/*}"
 		cat "$out" >"$dst.new" && mv "$dst.new" "$dst"
 		case "$dst" in /usr/bin/*|/usr/sbin/*) chmod 755 "$dst" ;; *) chmod 644 "$dst" ;; esac
 	done <"$TMPD/list"
 	rm -rf "$TMPD" "$CAT_CACHE"
-	ui_row pasang "selesai ✓" "$CG"
+	ui_row pasang "selesai"
 	ui_ds
-	ui_text "$CG" "Menu diperbarui ke $1."
+	ui_say "Menu diperbarui ke $1."
 	ui_blank
 	ui_pause
 	exec /usr/bin/setup
@@ -493,11 +482,11 @@ screen_about() {
 	ui_eq
 	ui_row menu "MR3020 Setup $VER"
 	ui_row firmware "$(. /etc/openwrt_release; echo "OpenWrt $DISTRIB_RELEASE")"
-	ui_row "dibuat oleh" dudulrealnofek "$CB"
-	ui_row grup t.me/tfnuklir "$CB"
-	ui_row repo github.com/dudul19 "$CB"
+	ui_row "dibuat oleh" dudulrealnofek
+	ui_row grup t.me/tfnuklir
+	ui_row repo github.com/dudul19
 	ui_ds
-	ui_text "$CD" "terima kasih"
+	ui_say "terima kasih"
 	ui_row OpenWrt GPL-2.0
 	ui_row "Argon theme" Apache-2.0
 	ui_row wallpaper "ansimuz, CC0"

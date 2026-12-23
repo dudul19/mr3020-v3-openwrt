@@ -1,1 +1,1 @@
-[ "$(id -u)" = 0 ] && [ -t 1 ] && printf '\033[38;2;125;136;147mketik \033[38;2;46;196;182msetup\033[38;2;125;136;147m untuk menu MR3020\033[0m\n'
+[ "$(id -u)" = 0 ] && [ -t 1 ] && echo "ketik setup untuk menu MR3020"
