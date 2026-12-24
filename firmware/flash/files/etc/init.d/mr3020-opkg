@@ -1,0 +1,15 @@
+#!/bin/sh /etc/rc.common
+
+START=15
+
+kver() {
+	awk '/^Package: kernel$/ { f = 1; next } f && /^Version:/ { print $2; exit }' "$1"
+}
+
+boot() {
+	local s=/usr/lib/opkg/status new
+	[ -f "/overlay/upper$s" ] && [ -f "/rom$s" ] || return 0
+	new=$(kver "/rom$s")
+	[ -n "$new" ] && [ "$new" != "$(kver "$s")" ] || return 0
+	sed -i "/^Package: kernel$/,/^$/s/^Version: .*/Version: $new/" "$s"
+}

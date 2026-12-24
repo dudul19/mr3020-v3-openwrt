@@ -262,7 +262,7 @@ get_ipks() {
 }
 
 do_install() {
-	local label="$1" pkgs="$2" luci="$3" files="$4" fk rc
+	local label="$1" pkgs="$2" luci="$3" files="$4" fk rc rest p
 	ui_clear
 	ui_head "Memasang $label"
 	ui_eq
@@ -292,6 +292,10 @@ do_install() {
 		rc=$?
 		rm -rf "$TMPD"
 		[ $rc = 0 ] || { step_fail "pasang" "Pemasangan gagal."; return; }
+		installed_list
+		rest=
+		for p in $pkgs; do is_installed "$p" || rest="$rest $p"; done
+		if [ -n "$rest" ] && ! opkg install $rest >>"$LOG" 2>&1; then step_fail "pasang" "Pemasangan gagal."; return; fi
 	else
 		ui_wait "unduh & pasang"
 		if ! opkg install $pkgs >"$LOG" 2>&1; then step_fail "pasang" "Pemasangan gagal."; return; fi

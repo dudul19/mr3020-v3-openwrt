@@ -2,7 +2,7 @@
 
 [Kembali ke daftar isi](../README.md)
 
-Firmware punya menu terminal untuk menyiapkan flashdisk dan memasang paket. Masuk SSH lalu ketik:
+Firmware punya menu terminal untuk menyiapkan flashdisk dan memasang paket. Setelah masuk SSH muncul petunjuk `ketik "setup" untuk menu MR3020`. Ketik:
 
 ```
 setup
@@ -10,12 +10,12 @@ setup
 
 | Menu | Isi |
 |---|---|
-| [1] Siapkan Flashdisk | Format flashdisk dan pindahkan sistem ke sana ([Flashdisk](04-flashdisk.md)) |
-| [2] Paket Tambahan | Pasang paket dari repo resmi OpenWrt atau dari repo ini |
-| [3] Hapus Paket | Hapus paket yang dipasang lewat menu |
-| [4] Status Lengkap | CPU, ruang, RAM, swap, LAN, WAN, WiFi |
-| [5] Update Menu | Perbarui menu dari GitHub tanpa flash ulang |
-| [6] About | Versi dan kredit |
+| 1) Siapkan Flashdisk | Format flashdisk dan pindahkan sistem ke sana ([Flashdisk](04-flashdisk.md)) |
+| 2) Paket Tambahan | Pasang paket dari repo resmi OpenWrt atau dari repo ini |
+| 3) Hapus Paket | Hapus paket yang dipasang lewat menu |
+| 4) Status Lengkap | CPU, ruang, RAM, swap, LAN, WAN, WiFi |
+| 5) Update Menu | Perbarui menu dari GitHub tanpa flash ulang |
+| 6) About | Versi dan kredit |
 
 Memasang paket butuh internet di router: USB tethering, modem, kabel LAN, atau WiFi client (Network › Wireless › Scan).
 
@@ -29,14 +29,14 @@ Memasang paket butuh internet di router: USB tethering, modem, kabel LAN, atau W
 | Speedtest | resmi | Tes kecepatan ke server speedtest.net | Diuji, jalan |
 | Watchcat | resmi | Restart otomatis kalau internet putus terlalu lama | Belum diuji |
 | WiFi Schedule | resmi | WiFi mati dan nyala di jam tertentu | Belum diuji |
-| SQM QoS | repo ini | Menjaga ping tetap rendah saat jaringan penuh | Disiapkan |
-| Tomato Tunnel | repo ini | Tomato Tunnel versi lengkap | Disiapkan |
+| SQM QoS | repo ini | Menjaga ping tetap rendah saat jaringan penuh | Belum diuji |
+| Tomato Tunnel | repo tomato-tunnel | SSH, ZiVPN, dan Xray (VLESS, VMess, Trojan) | Belum diuji |
 | Passwall Lite | repo ini | Proxy dengan aturan routing, versi ringan | Disiapkan |
 | OpenClash Lite | repo ini | Clash dengan aturan routing, versi ringan | Disiapkan |
-| Samba (ksmbd) | repo ini | Isi flashdisk bisa dibuka dari HP atau PC | Disiapkan |
-| Driver modem extra | repo ini | Driver untuk modem USB yang belum dikenali | Disiapkan |
+| Samba (ksmbd) | repo ini | Isi flashdisk bisa dibuka dari HP atau PC | Belum diuji |
+| Driver modem extra | repo ini | Driver modem USB (QMI, MBIM, NCM, serial) | Belum diuji |
 
-Paket bertanda `!` di menu butuh flashdisk dan swap. Speedtest di MR3020 tertahan kecepatan CPU, sekitar 30–50 Mbps.
+Di daftar paket, `[x]` berarti sudah terpasang dan `[!]` berarti butuh flashdisk dan swap. Speedtest di MR3020 tertahan kecepatan CPU, sekitar 30–50 Mbps.
 
 ## Untuk pengurus repo
 
@@ -44,7 +44,7 @@ Paket bertanda `!` di menu butuh flashdisk dan swap. Speedtest di MR3020 tertaha
 |---|---|
 | `firmware/flash/files/usr/share/mr3020/catalog` | Daftar paket di menu. Paket dari repo ini diisi nama file `.ipk` dan sha256-nya |
 | `menu/VERSION`, `menu/sha256sums` | Dibuat oleh `tools/rilis-menu.sh` setelah `VER` di `setup` dinaikkan |
-| Release `paket` | Tempat file `.ipk` paket dari repo ini |
+| Release `paket` | Tempat file `.ipk` modul kernel untuk SQM, Samba, dan driver modem. Modul ini hanya cocok dengan kernel firmware dari repo ini |
 
 Router mengambil daftar paket dan update menu dari repo ini, jadi repo harus public.
 
