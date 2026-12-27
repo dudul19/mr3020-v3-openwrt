@@ -28,6 +28,50 @@ Router mencari flashdisk dari **label** partisinya. Flashdisk biasa yang belum d
 3. Ketik `HAPUS` untuk konfirmasi.
 4. Pengaturan router (WiFi, password, LAN) ikut disalin ke flashdisk. Router restart sendiri dan menyala dari flashdisk.
 
+Menu `setup` sebelum flashdisk disiapkan:
+
+```
+----------------------------------------
+  MR3020 Setup 1.0
+----------------------------------------
+  TL-MR3020 v3 | OpenWrt 24.10.5
+  internal | 1.4 MB bebas | online
+  ram 34/57 MB | swap mati
+----------------------------------------
+  1) Siapkan Flashdisk
+  2) Hapus Paket
+  3) Status Lengkap
+  4) Update Menu
+  5) About
+  0) Keluar
+----------------------------------------
+  Paket Tambahan muncul setelah
+  flashdisk disiapkan (menu 1).
+----------------------------------------
+  pilih:
+```
+
+Setelah router menyala dari flashdisk, baris kedua menunjukkan `flashdisk` dan **Paket Tambahan** muncul:
+
+```
+----------------------------------------
+  MR3020 Setup 1.0
+----------------------------------------
+  TL-MR3020 v3 | OpenWrt 24.10.5
+  flashdisk | 2.8 GB bebas | online
+  ram 34/57 MB | swap 0/511 MB
+----------------------------------------
+  1) Siapkan Flashdisk
+  2) Paket Tambahan [0]
+  3) Hapus Paket
+  4) Status Lengkap
+  5) Update Menu
+  6) About
+  0) Keluar
+----------------------------------------
+  pilih:
+```
+
 Perintah yang sama tanpa menu: `siapkan-flashdisk`.
 
 ## Cara 2: dari laptop Linux
@@ -56,7 +100,7 @@ uci set fstab.mr3020root.enabled=1; uci commit fstab; reboot
 | Tanpa flashdisk | Router menyala dari flash dengan isi Firmware saja, tanpa menunggu flashdisk |
 | Flashdisk sudah dipakai lalu dicabut | Router menunggu flashdisk sekitar 40 detik, lalu menyala dari flash |
 
-Di menu `setup` baris **sistem** menunjukkan `flashdisk` atau `flash internal`.
+Di menu `setup` baris kedua menunjukkan `flashdisk` atau `internal`.
 
 ## Hasil
 
