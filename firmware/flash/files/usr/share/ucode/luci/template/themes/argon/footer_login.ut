@@ -19,7 +19,9 @@
 </div>
 {%
 	const luci_info = 'Powered by ' + version.luciname + ' (' + version.luciversion + ')';
-	const firmware_info = version.distname + ' ' + version.distversion + ' | MR3020 1.0';
+	let board_m = match(ubus.call('system', 'board')?.model ?? '', /TL-([A-Z0-9]+)/);
+	const board_model = board_m ? board_m[1] : 'MR3020';
+	const firmware_info = version.distname + ' ' + version.distversion + ' | ' + board_model + ' 1.0';
 %}
 <footer>
 	<div class="login-footer-links">

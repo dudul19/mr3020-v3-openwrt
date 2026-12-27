@@ -87,6 +87,10 @@ ui_wait "format ext4"
 mkfs.ext4 -q -F -L MR3020ROOT "${DEV}2" || die "Gagal format ext4."
 ui_row "format ext4" selesai
 
+uci -q set fstab.mr3020root.enabled=1
+uci -q set fstab.mr3020swap.enabled=1
+uci -q commit fstab
+
 mkdir -p "$M"
 mount -t ext4 "${DEV}2" "$M" || die "Gagal mount ${DEV}2."
 mkdir -p "$M/upper" "$M/work"

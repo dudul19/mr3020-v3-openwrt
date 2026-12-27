@@ -9,6 +9,8 @@
 | Firmware bawaan TP-Link, atau router mati total | `...-tplink_tl-mr3020-v3-squashfs-tftp-recovery.bin` (TFTP) |
 | OpenWrt | `...-tplink_tl-mr3020-v3-squashfs-sysupgrade.bin` |
 
+Untuk TL-MR3420 v5 pakai file `...-tplink_tl-mr3420-v5-...` dengan cara yang sama. File untuk router lain akan ditolak.
+
 Cocokkan file dengan `sha256sums` di halaman Releases sebelum dipasang.
 
 ## Dari firmware bawaan TP-Link (TFTP)

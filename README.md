@@ -33,6 +33,10 @@ Catatan perjalanan mengubah TP-Link TL-MR3020 v3 menjadi router saku dengan Open
 
 Cek stiker di bawah router: semua yang ada di sini **hanya untuk v3**.
 
+### TL-MR3420 v5
+
+Firmware yang sama juga dibuat untuk **TL-MR3420 v5** (chip MT7628 yang sama, flash 8 MB, 1 USB 2.0, 4 LAN + 1 WAN). Isinya sama, nama yang tampil `MR3420`. Internet utama tetap USB tethering, port WAN kabel menjadi cadangan. Firmware MR3420 v5 belum dicoba di unit sendiri.
+
 ## Firmware
 
 | File | Isi |
@@ -49,10 +53,10 @@ Semua file ada di [Releases](../../releases) beserta `sha256sums`.
 | | |
 |---|---|
 | LuCI | http://192.168.1.1, user `root`, tanpa password |
-| Hostname | `MR3020` |
+| Hostname | `MR3020` (di MR3420 v5: `MR3420`) |
 | WiFi | `Tomato-WRT`, password `tomatowrt` |
 | Internet | USB tethering Android (`usb0`) atau modem HiLink (`eth1`) |
-| Port Ethernet | LAN |
+| Port Ethernet | LAN (MR3420 v5: 4 LAN, port WAN = internet cadangan) |
 | Tomato Tunnel Lite | Mati sampai akun diisi dan Start ditekan |
 | Menu terminal | ketik `setup` setelah masuk SSH |
 | Listrik | adaptor minimal 2 A kalau memakai flashdisk |

@@ -15,6 +15,10 @@
 
 	Licensed to the public under the Apache License 2.0
 -#}
+{%
+	let board_m = match(ubus.call('system', 'board')?.model ?? '', /TL-([A-Z0-9]+)/);
+	const board_model = board_m ? board_m[1] : 'MR3020';
+%}
 
 		</div>
 		<footer class="mobile-hide" style="text-wrap: auto">
@@ -27,7 +31,7 @@
 
 				<span class="footer-separator">|</span>
 
-				<a class="luci-link" href="{{ version.disturl }}" target="_blank">{{ version.distname }} {{ version.distversion }} | MR3020 1.0</a>
+				<a class="luci-link" href="{{ version.disturl }}" target="_blank">{{ version.distname }} {{ version.distversion }} | {{ board_model }} 1.0</a>
 
 				<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
 			</div>

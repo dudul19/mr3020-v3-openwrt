@@ -1,6 +1,8 @@
 #!/bin/sh
 
 . /usr/lib/mr3020/ui.sh
+MODEL=MR3020
+[ -f /usr/lib/mr3020/model.sh ] && . /usr/lib/mr3020/model.sh && MODEL=$(mr3020_model)
 
 VER=1.0
 LOG=/tmp/mr3020-setup.log
@@ -114,21 +116,39 @@ screen_main() {
 	if on_flashdisk; then where=flashdisk; else where=internal; fi
 	if online; then net=online; else net=offline; fi
 	sw=$(free | awk '/Swap:/ { if ($2 == 0) print "swap mati"; else printf "swap %d/%d MB", $3 / 1024, $2 / 1024 }')
-	ui_head "MR3020 Setup" "$VER"
+	ui_head "$MODEL Setup" "$VER"
 	ui_line
 	ui_say "$(cat /tmp/sysinfo/model 2>/dev/null | sed 's/^TP-Link //') | $(. /etc/openwrt_release; echo "OpenWrt $DISTRIB_RELEASE")"
 	ui_say "$where | $(ui_size "$(free_kb)") bebas | $net"
 	ui_say "$(free | awk '/Mem:/ { printf "ram %d/%d MB", ($2 - $7) / 1024, $2 / 1024 }') | $sw"
 	ui_line
-	ui_item 1 "Siapkan Flashdisk"
-	ui_item 2 "Paket Tambahan" "$(count_installed)"
-	ui_item 3 "Hapus Paket"
-	ui_item 4 "Status Lengkap"
-	ui_item 5 "Update Menu"
-	ui_item 6 "About"
+	MENU=
+	menu_add "Siapkan Flashdisk" flashdisk
+	[ "$where" = flashdisk ] && menu_add "Paket Tambahan" addons "$(count_installed)"
+	menu_add "Hapus Paket" remove
+	menu_add "Status Lengkap" status
+	menu_add "Update Menu" update
+	menu_add "About" about
 	ui_item 0 "Keluar"
 	ui_line
+	if [ "$where" != flashdisk ]; then
+		ui_say "Paket Tambahan muncul setelah flashdisk disiapkan (menu 1)."
+		ui_line
+	fi
 	ui_ask "pilih: "
+}
+
+menu_add() {
+	local n=$(( $(echo "$MENU" | wc -w) + 1 ))
+	ui_item "$n" "$1" "$3"
+	MENU="$MENU $n:$2"
+}
+
+menu_pick() {
+	local e
+	for e in $MENU; do
+		[ "${e%%:*}" = "$1" ] && { echo "${e#*:}"; return; }
+	done
 }
 
 screen_addons() {
@@ -191,7 +211,7 @@ EOT
 	ui_ds
 	if [ -z "$ready" ]; then
 		ui_say "Paket ini sedang disiapkan untuk"
-		ui_say "MR3020 dan belum bisa dipasang."
+		ui_say "$MODEL dan belum bisa dipasang."
 		ui_item 0 Kembali
 		ui_eq
 		ui_ask "pilih: "
@@ -261,6 +281,33 @@ get_ipks() {
 	done
 }
 
+need_full_dns() {
+	local f
+	installed_list
+	case "$INST" in *" dnsmasq "*) ;; *) return 1 ;; esac
+	for f in "$TMPD"/*.ipk; do
+		tar -xzOf "$f" ./control.tar.gz 2>/dev/null | tar -xzOf - ./control 2>/dev/null |
+			grep -q '^Depends:.*dnsmasq-full' && return 0
+	done
+	return 1
+}
+
+swap_dnsmasq() {
+	local bak=/tmp/mr3020-dhcp.bak
+	cp /etc/config/dhcp "$bak"
+	[ -s /tmp/resolv.conf.d/resolv.conf.auto ] && cp /tmp/resolv.conf.d/resolv.conf.auto /tmp/resolv.conf
+	opkg remove dnsmasq >>"$LOG" 2>&1
+	if ! opkg install dnsmasq-full >>"$LOG" 2>&1; then
+		opkg install dnsmasq >>"$LOG" 2>&1
+		cp "$bak" /etc/config/dhcp
+		/etc/init.d/dnsmasq restart >/dev/null 2>&1
+		return 1
+	fi
+	cp "$bak" /etc/config/dhcp
+	rm -f "$bak"
+	/etc/init.d/dnsmasq restart >/dev/null 2>&1
+}
+
 do_install() {
 	local label="$1" pkgs="$2" luci="$3" files="$4" fk rc rest p
 	ui_clear
@@ -287,6 +334,11 @@ do_install() {
 		[ $rc = 1 ] && { step_fail "unduh github" "Gagal mengunduh dari GitHub."; return; }
 		[ $rc = 2 ] && { step_fail "cek sha256" "File rusak atau tidak cocok."; return; }
 		ui_row "unduh github" "sha256 cocok"
+		if need_full_dns; then
+			ui_wait "dnsmasq-full"
+			swap_dnsmasq || { rm -rf "$TMPD"; step_fail "dnsmasq-full" "Gagal mengganti dnsmasq."; return; }
+			ui_row "dnsmasq-full" "terpasang"
+		fi
 		ui_wait "pasang"
 		opkg install "$TMPD"/*.ipk >"$LOG" 2>&1
 		rc=$?
@@ -301,6 +353,7 @@ do_install() {
 		if ! opkg install $pkgs >"$LOG" 2>&1; then step_fail "pasang" "Pemasangan gagal."; return; fi
 	fi
 	ui_row "pasang" "selesai"
+	[ -x /etc/init.d/ucitrack ] && /etc/init.d/ucitrack reload >/dev/null 2>&1
 	rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache 2>/dev/null
 	ui_ds
 	if [ "${luci#cmd:}" != "$luci" ]; then
@@ -484,7 +537,7 @@ screen_about() {
 	ui_clear
 	ui_head About
 	ui_eq
-	ui_row menu "MR3020 Setup $VER"
+	ui_row menu "$MODEL Setup $VER"
 	ui_row firmware "$(. /etc/openwrt_release; echo "OpenWrt $DISTRIB_RELEASE")"
 	ui_row "dibuat oleh" dudulrealnofek
 	ui_row grup t.me/tfnuklir
@@ -503,12 +556,14 @@ screen_about() {
 while :; do
 	screen_main
 	case "$ANS" in
-		1) screen_flashdisk ;;
-		2) screen_addons ;;
-		3) screen_remove ;;
-		4) screen_status ;;
-		5) screen_update ;;
-		6) screen_about ;;
 		0|q) ui_clear; exit 0 ;;
+	esac
+	case "$(menu_pick "$ANS")" in
+		flashdisk) screen_flashdisk ;;
+		addons) screen_addons ;;
+		remove) screen_remove ;;
+		status) screen_status ;;
+		update) screen_update ;;
+		about) screen_about ;;
 	esac
 done

@@ -7,3 +7,6 @@
 *.ipk
 /build-*.log
 *.bak
+build-src/
+paket-passwall/
+build-config-*.bak

@@ -2,7 +2,7 @@
 
 [Kembali ke daftar isi](../README.md)
 
-Firmware punya menu terminal untuk menyiapkan flashdisk dan memasang paket. Setelah masuk SSH muncul petunjuk `ketik "setup" untuk menu MR3020`. Ketik:
+Firmware punya menu terminal untuk menyiapkan flashdisk dan memasang paket. Setelah masuk SSH muncul petunjuk `ketik "setup" untuk menu MR3020` (di MR3420 v5: `MR3420`). Ketik:
 
 ```
 setup
@@ -16,6 +16,8 @@ setup
 | 4) Status Lengkap | CPU, ruang, RAM, swap, LAN, WAN, WiFi |
 | 5) Update Menu | Perbarui menu dari GitHub tanpa flash ulang |
 | 6) About | Versi dan kredit |
+
+Sebelum flashdisk disiapkan, **Paket Tambahan** belum tampil dan nomor menu bergeser (Hapus Paket menjadi 2, dan seterusnya), karena flash 8 MB tidak cukup untuk paket tambahan.
 
 Memasang paket butuh internet di router: USB tethering, modem, kabel LAN, atau WiFi client (Network › Wireless › Scan).
 

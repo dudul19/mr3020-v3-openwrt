@@ -34,9 +34,21 @@ mr3020_usb_rebind() {
 	done
 }
 
+mr3020_extroot_on() {
+	local mtd d=/tmp/mr3020-cfg on=
+	mtd=$(sed -n 's/^mtd\([0-9]*\):.*"rootfs_data"$/\1/p' /proc/mtd)
+	[ -n "$mtd" ] || return 1
+	mkdir -p $d
+	mount -t jffs2 -o ro /dev/mtdblock$mtd $d 2>/dev/null || { rmdir $d; return 1; }
+	[ -f $d/upper/etc/config/fstab ] && on=$(uci -q -c $d/upper/etc/config get fstab.mr3020root.enabled)
+	umount $d
+	rmdir $d
+	[ "$on" = 1 ]
+}
+
 mr3020_usb_wait() {
 	local i=0 st
-	grep -q "MR3020ROOT" /etc/config/fstab 2>/dev/null || return 0
+	mr3020_extroot_on || return 0
 	/sbin/kmodloader /etc/modules-boot.d/ >/dev/null 2>&1
 	while [ $i -lt 10 ]; do
 		mr3020_has_sd && return 0

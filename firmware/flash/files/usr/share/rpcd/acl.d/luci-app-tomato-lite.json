@@ -33,7 +33,12 @@
 			},
 			"uci": [
 				"tomato-lite"
-			]
+			],
+			"ubus": {
+				"uci": [
+					"commit"
+				]
+			}
 		}
 	}
 }

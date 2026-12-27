@@ -42,14 +42,19 @@ Ganti `/dev/sdX` dengan flashdisk (jalankan tanpa argumen untuk melihat daftarny
 sudo sh tools/siapkan-flashdisk.sh /dev/sdX backup-MR3020.tar.gz
 ```
 
-Setelah selesai, colok flashdisk ke router lalu nyalakan.
+Setelah selesai, colok flashdisk ke router lalu nyalakan. Kalau router sebelumnya belum pernah memakai flashdisk, aktifkan sekali lewat SSH:
+
+```
+uci set fstab.mr3020root.enabled=1; uci commit fstab; reboot
+```
 
 ## Saat menyala
 
 | Keadaan | Hasil |
 |---|---|
 | Flashdisk tercolok | Router menyala dari flashdisk, swap aktif |
-| Tanpa flashdisk | Router menyala dari flash dengan isi Firmware saja, sekitar 40 detik lebih lama karena mencari flashdisk dulu |
+| Tanpa flashdisk | Router menyala dari flash dengan isi Firmware saja, tanpa menunggu flashdisk |
+| Flashdisk sudah dipakai lalu dicabut | Router menunggu flashdisk sekitar 40 detik, lalu menyala dari flash |
 
 Di menu `setup` baris **sistem** menunjukkan `flashdisk` atau `flash internal`.
 

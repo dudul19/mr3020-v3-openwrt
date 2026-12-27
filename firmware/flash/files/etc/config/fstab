@@ -10,7 +10,7 @@ config global
 config mount 'mr3020root'
 	option target '/overlay'
 	option label 'MR3020ROOT'
-	option enabled '1'
+	option enabled '0'
 
 config swap 'mr3020swap'
 	option label 'MR3020SWAP'

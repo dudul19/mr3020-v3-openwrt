@@ -1,0 +1,964 @@
+diff --color -ruN '--exclude=*_test.go' Xray-core-26.12.22/core/creators.go lite/core/creators.go
+--- Xray-core-26.12.22/core/creators.go	2026-12-22 22:37:08.000000000 +0700
++++ lite/core/creators.go	2026-12-27 16:33:19.061752234 +0700
+@@ -16,19 +16,15 @@
+ 	"github.com/xtls/xray-core/proxy/dokodemo"
+ 	"github.com/xtls/xray-core/proxy/freedom"
+ 	"github.com/xtls/xray-core/proxy/http"
+-	"github.com/xtls/xray-core/proxy/hysteria"
+ 	"github.com/xtls/xray-core/proxy/loopback"
+-	"github.com/xtls/xray-core/proxy/masque"
+ 	"github.com/xtls/xray-core/proxy/shadowsocks"
+ 	"github.com/xtls/xray-core/proxy/shadowsocks_2022"
+ 	"github.com/xtls/xray-core/proxy/socks"
+ 	"github.com/xtls/xray-core/proxy/trojan"
+-	"github.com/xtls/xray-core/proxy/tun"
+ 	vlessinbound "github.com/xtls/xray-core/proxy/vless/inbound"
+ 	vlessoutbound "github.com/xtls/xray-core/proxy/vless/outbound"
+ 	vmessinbound "github.com/xtls/xray-core/proxy/vmess/inbound"
+ 	vmessoutbound "github.com/xtls/xray-core/proxy/vmess/outbound"
+-	"github.com/xtls/xray-core/proxy/wireguard"
+ 	"google.golang.org/protobuf/proto"
+ )
+ 
+@@ -48,23 +44,14 @@
+ var ProxyInbounds = map[string]ProxyInboundCreator{
+ 	serial.GetMessageType((*dokodemo.Config)(nil)):                        inboundCreator(dokodemo.New),
+ 	serial.GetMessageType((*http.ServerConfig)(nil)):                      inboundCreator(http.NewServer),
+-	serial.GetMessageType((*hysteria.ServerConfig)(nil)):                  inboundCreator(hysteria.NewServer),
+-	serial.GetMessageType((*masque.ServerConfig)(nil)):                    inboundCreator(masque.NewServer),
+ 	serial.GetMessageType((*shadowsocks.ServerConfig)(nil)):               inboundCreator(shadowsocks.NewServer),
+ 	serial.GetMessageType((*shadowsocks_2022.ServerConfig)(nil)):          inboundCreator(shadowsocks_2022.NewServer),
+ 	serial.GetMessageType((*shadowsocks_2022.MultiUserServerConfig)(nil)): inboundCreator(shadowsocks_2022.NewMultiServer),
+ 	serial.GetMessageType((*shadowsocks_2022.RelayServerConfig)(nil)):     inboundCreator(shadowsocks_2022.NewRelayServer),
+ 	serial.GetMessageType((*socks.ServerConfig)(nil)):                     inboundCreator(socks.NewServer),
+ 	serial.GetMessageType((*trojan.ServerConfig)(nil)):                    inboundCreator(trojan.NewServer),
+-	serial.GetMessageType((*tun.Config)(nil)):                             inboundCreator(tun.New),
+ 	serial.GetMessageType((*vlessinbound.Config)(nil)):                    inboundCreator(vlessinbound.New),
+ 	serial.GetMessageType((*vmessinbound.Config)(nil)):                    inboundCreator(vmessinbound.New),
+-	serial.GetMessageType((*wireguard.DeviceConfig)(nil)): inboundCreator(func(ctx context.Context, cfg *wireguard.DeviceConfig) (*wireguard.Server, error) {
+-		if cfg.IsClient {
+-			return nil, errors.New("WireGuard inbound requires a server configuration")
+-		}
+-		return wireguard.NewServer(ctx, cfg)
+-	}),
+ }
+ 
+ // ProxyOutbounds maps protobuf message names to outbound creators. Update it before creating instances or handlers.
+@@ -72,21 +59,13 @@
+ 	serial.GetMessageType((*dns.Config)(nil)):                    outboundCreator(dns.New),
+ 	serial.GetMessageType((*freedom.Config)(nil)):                outboundCreator(freedom.New),
+ 	serial.GetMessageType((*http.ClientConfig)(nil)):             outboundCreator(http.NewClient),
+-	serial.GetMessageType((*hysteria.ClientConfig)(nil)):         outboundCreator(hysteria.NewClient),
+ 	serial.GetMessageType((*loopback.Config)(nil)):               outboundCreator(loopback.New),
+-	serial.GetMessageType((*masque.ClientConfig)(nil)):           outboundCreator(masque.NewClient),
+ 	serial.GetMessageType((*shadowsocks.ClientConfig)(nil)):      outboundCreator(shadowsocks.NewClient),
+ 	serial.GetMessageType((*shadowsocks_2022.ClientConfig)(nil)): outboundCreator(shadowsocks_2022.NewClient),
+ 	serial.GetMessageType((*socks.ClientConfig)(nil)):            outboundCreator(socks.NewClient),
+ 	serial.GetMessageType((*trojan.ClientConfig)(nil)):           outboundCreator(trojan.NewClient),
+ 	serial.GetMessageType((*vlessoutbound.Config)(nil)):          outboundCreator(vlessoutbound.New),
+ 	serial.GetMessageType((*vmessoutbound.Config)(nil)):          outboundCreator(vmessoutbound.New),
+-	serial.GetMessageType((*wireguard.DeviceConfig)(nil)): outboundCreator(func(ctx context.Context, cfg *wireguard.DeviceConfig) (*wireguard.Handler, error) {
+-		if !cfg.IsClient {
+-			return nil, errors.New("WireGuard outbound requires a client configuration")
+-		}
+-		return wireguard.NewClient(ctx, cfg)
+-	}),
+ }
+ 
+ // CommandServices maps protobuf message names to gRPC service creators. Update it before creating instances.
+diff --color -ruN '--exclude=*_test.go' Xray-core-26.12.22/core/transports.go lite/core/transports.go
+--- Xray-core-26.12.22/core/transports.go	2026-12-22 22:37:08.000000000 +0700
++++ lite/core/transports.go	2026-12-27 16:33:19.062602230 +0700
+@@ -4,13 +4,9 @@
+ 	"github.com/xtls/xray-core/transport/internet"
+ 	"github.com/xtls/xray-core/transport/internet/grpc"
+ 	"github.com/xtls/xray-core/transport/internet/httpupgrade"
+-	"github.com/xtls/xray-core/transport/internet/hysteria"
+-	"github.com/xtls/xray-core/transport/internet/kcp"
+-	"github.com/xtls/xray-core/transport/internet/masque"
+ 	"github.com/xtls/xray-core/transport/internet/raw"
+ 	"github.com/xtls/xray-core/transport/internet/splithttp"
+ 	"github.com/xtls/xray-core/transport/internet/websocket"
+-	"github.com/xtls/xray-core/transport/internet/xdrive"
+ )
+ 
+ // Transports provides the built-in transport table shared with internet.Transports.
+@@ -21,10 +17,6 @@
+ 	"httpupgrade":    {NewConfig: func() interface{} { return new(httpupgrade.Config) }, NewDialer: internet.DialerFromFunc(httpupgrade.Dial), Listen: httpupgrade.ListenHTTPUpgrade},
+ 	"xhttp":          {NewConfig: func() interface{} { return new(splithttp.Config) }, NewDialer: splithttp.NewDialer, Listen: splithttp.ListenXH},
+ 	"grpc":           {NewConfig: func() interface{} { return new(grpc.Config) }, NewDialer: grpc.NewDialer, Listen: grpc.Listen},
+-	kcp.ProtocolName: {NewConfig: kcp.NewConfig, NewDialer: internet.DialerFromFunc(kcp.DialKCP), Listen: kcp.ListenKCP},
+-	"hysteria":       {NewConfig: hysteria.NewConfig, NewDialer: hysteria.NewDialer, Listen: hysteria.Listen},
+-	"masque":         {NewConfig: masque.NewConfig, NewDialer: internet.DialerFromFunc(masque.Dial), Listen: masque.Listen},
+-	"xdrive":         {NewConfig: func() interface{} { return new(xdrive.Config) }, NewDialer: internet.DialerFromFunc(xdrive.Dial), Listen: xdrive.Serve},
+ }
+ 
+ func init() {
+diff --color -ruN '--exclude=*_test.go' Xray-core-26.12.22/infra/conf/hysteria.go lite/infra/conf/hysteria.go
+--- Xray-core-26.12.22/infra/conf/hysteria.go	2026-12-22 22:37:08.000000000 +0700
++++ lite/infra/conf/hysteria.go	1970-01-01 07:00:00.000000000 +0700
+@@ -1,75 +0,0 @@
+-package conf
+-
+-import (
+-	"github.com/xtls/xray-core/common/errors"
+-	"github.com/xtls/xray-core/common/protocol"
+-	"github.com/xtls/xray-core/common/serial"
+-	"github.com/xtls/xray-core/common/task"
+-	"github.com/xtls/xray-core/proxy/hysteria"
+-	"github.com/xtls/xray-core/proxy/hysteria/account"
+-	"google.golang.org/protobuf/proto"
+-)
+-
+-type HysteriaClientConfig struct {
+-	Version int32   `json:"version"`
+-	Address Address `json:"address"`
+-	Port    uint16  `json:"port"`
+-}
+-
+-func (c *HysteriaClientConfig) Build() (proto.Message, error) {
+-	if c.Version != 2 {
+-		return nil, errors.New("version != 2")
+-	}
+-
+-	config := &hysteria.ClientConfig{}
+-	config.Server = &protocol.ServerEndpoint{
+-		Address: c.Address.Build(),
+-		Port:    uint32(c.Port),
+-	}
+-
+-	return config, nil
+-}
+-
+-type HysteriaUserConfig struct {
+-	Auth  string `json:"auth"`
+-	Level uint32 `json:"level"`
+-	Email string `json:"email"`
+-}
+-
+-type HysteriaServerConfig struct {
+-	Version int32                 `json:"version"`
+-	Users   []*HysteriaUserConfig `json:"users"`
+-	Clients []*HysteriaUserConfig `json:"clients"`
+-}
+-
+-func (c *HysteriaServerConfig) Build() (proto.Message, error) {
+-	if c.Version != 2 {
+-		return nil, errors.New("version != 2")
+-	}
+-
+-	config := new(hysteria.ServerConfig)
+-
+-	if c.Clients != nil {
+-		c.Users = c.Clients
+-	}
+-	if len(c.Users) > 0 {
+-		config.Users = make([]*protocol.User, len(c.Users))
+-		processUser := func(idx int) error {
+-			user := c.Users[idx]
+-			acc := &account.Account{
+-				Auth: user.Auth,
+-			}
+-			config.Users[idx] = &protocol.User{
+-				Email:   user.Email,
+-				Level:   user.Level,
+-				Account: serial.ToTypedMessage(acc),
+-			}
+-			return nil
+-		}
+-		if err := task.ParallelForN(len(c.Users), processUser); err != nil {
+-			return nil, err
+-		}
+-	}
+-
+-	return config, nil
+-}
+diff --color -ruN '--exclude=*_test.go' Xray-core-26.12.22/infra/conf/masque.go lite/infra/conf/masque.go
+--- Xray-core-26.12.22/infra/conf/masque.go	2026-12-22 22:37:08.000000000 +0700
++++ lite/infra/conf/masque.go	1970-01-01 07:00:00.000000000 +0700
+@@ -1,100 +0,0 @@
+-package conf
+-
+-import (
+-	"net/netip"
+-	"strings"
+-
+-	"github.com/xtls/xray-core/common/errors"
+-	"github.com/xtls/xray-core/common/protocol"
+-	"github.com/xtls/xray-core/common/serial"
+-	"github.com/xtls/xray-core/proxy/masque"
+-	"google.golang.org/protobuf/proto"
+-)
+-
+-type MasqueClientConfig struct {
+-	Address   Address  `json:"address"`
+-	Port      uint16   `json:"port"`
+-	RemoteDNS []string `json:"remoteDNS"`
+-}
+-
+-func (c *MasqueClientConfig) Build() (proto.Message, error) {
+-	if c.Port == 0 {
+-		return nil, errors.New(`MASQUE: "port" is not set`)
+-	}
+-	for _, s := range c.RemoteDNS {
+-		if _, err := netip.ParseAddr(s); err != nil {
+-			return nil, errors.New(`MASQUE: invalid "remoteDNS" `, s).Base(err)
+-		}
+-	}
+-	return &masque.ClientConfig{
+-		Server: &protocol.ServerEndpoint{
+-			Address: c.Address.Build(),
+-			Port:    uint32(c.Port),
+-		},
+-		RemoteDns: c.RemoteDNS,
+-	}, nil
+-}
+-
+-type MasqueUserConfig struct {
+-	Pass  string `json:"pass"`
+-	Level uint32 `json:"level"`
+-	Email string `json:"email"`
+-}
+-
+-type MasqueServerConfig struct {
+-	Users   []*MasqueUserConfig `json:"users"`
+-	Clients []*MasqueUserConfig `json:"clients"`
+-	Address []string            `json:"address"`
+-	MTU     uint32              `json:"mtu"`
+-}
+-
+-func (c *MasqueServerConfig) Build() (proto.Message, error) {
+-	if c.Clients != nil {
+-		c.Users = c.Clients
+-	}
+-	config := &masque.ServerConfig{
+-		Address: c.Address,
+-		Mtu:     c.MTU,
+-	}
+-	emails := make(map[string]bool)
+-	for _, user := range c.Users {
+-		if user.Email == "" {
+-			return nil, errors.New(`MASQUE: "email" is empty`)
+-		}
+-		if strings.Contains(user.Email, ":") {
+-			return nil, errors.New(`MASQUE: invalid "email" `, user.Email)
+-		}
+-		if user.Pass == "" {
+-			return nil, errors.New(`MASQUE: "pass" of `, user.Email, ` is empty`)
+-		}
+-		email := strings.ToLower(user.Email)
+-		if emails[email] {
+-			return nil, errors.New(`MASQUE: duplicate "email" `, user.Email)
+-		}
+-		emails[email] = true
+-		config.Users = append(config.Users, &protocol.User{
+-			Email:   user.Email,
+-			Level:   user.Level,
+-			Account: serial.ToTypedMessage(&masque.Account{Password: user.Pass}),
+-		})
+-	}
+-	if len(c.Address) == 0 {
+-		return nil, errors.New(`MASQUE: "address" is not set`)
+-	}
+-	var v4, v6 bool
+-	for _, s := range c.Address {
+-		prefix, err := netip.ParsePrefix(s)
+-		if err != nil {
+-			return nil, errors.New(`MASQUE: invalid "address" `, s).Base(err)
+-		}
+-		if prefix.Addr().Is4() && v4 || prefix.Addr().Is6() && v6 {
+-			return nil, errors.New(`MASQUE: "address" takes at most one IPv4 and one IPv6 prefix`)
+-		}
+-		v4 = v4 || prefix.Addr().Is4()
+-		v6 = v6 || prefix.Addr().Is6()
+-	}
+-	if c.MTU != 0 && (c.MTU < 1280 || c.MTU > 65535) {
+-		return nil, errors.New(`MASQUE: "mtu" must be between 1280 and 65535`)
+-	}
+-	return config, nil
+-}
+diff --color -ruN '--exclude=*_test.go' Xray-core-26.12.22/infra/conf/transport_method.go lite/infra/conf/transport_method.go
+--- Xray-core-26.12.22/infra/conf/transport_method.go	2026-12-22 22:37:08.000000000 +0700
++++ lite/infra/conf/transport_method.go	2026-12-27 16:34:53.350235085 +0700
+@@ -7,7 +7,6 @@
+ 	"encoding/base64"
+ 	"encoding/json"
+ 	"encoding/pem"
+-	"maps"
+ 	"math/big"
+ 	"net/netip"
+ 	"net/url"
+@@ -15,24 +14,17 @@
+ 	"strconv"
+ 	"strings"
+ 
+-	"github.com/xtls/xray-core/common"
+ 	"github.com/xtls/xray-core/common/errors"
+ 	"github.com/xtls/xray-core/common/platform/filesystem"
+ 	"github.com/xtls/xray-core/common/serial"
+ 	"github.com/xtls/xray-core/common/utils"
+-	"github.com/xtls/xray-core/transport/internet"
+ 	"github.com/xtls/xray-core/transport/internet/grpc"
+ 	"github.com/xtls/xray-core/transport/internet/headers/http"
+ 	"github.com/xtls/xray-core/transport/internet/headers/noop"
+ 	"github.com/xtls/xray-core/transport/internet/httpupgrade"
+-	"github.com/xtls/xray-core/transport/internet/hysteria"
+-	"github.com/xtls/xray-core/transport/internet/kcp"
+-	"github.com/xtls/xray-core/transport/internet/masque"
+ 	"github.com/xtls/xray-core/transport/internet/raw"
+ 	"github.com/xtls/xray-core/transport/internet/splithttp"
+ 	"github.com/xtls/xray-core/transport/internet/websocket"
+-	"github.com/xtls/xray-core/transport/internet/xdrive"
+-	"golang.org/x/net/http/httpguts"
+ 	"google.golang.org/protobuf/proto"
+ )
+ 
+@@ -548,41 +540,7 @@
+ 
+ // Build implements Buildable.
+ func (c *KCPConfig) Build() (proto.Message, error) {
+-	config := common.Must2(internet.CreateTransportConfig(kcp.ProtocolName)).(*kcp.Config)
+-
+-	if c.Mtu != nil {
+-		config.Mtu = *c.Mtu
+-	}
+-	if c.Tti != nil {
+-		config.Tti = *c.Tti
+-	}
+-	if c.UpCap != nil {
+-		config.UplinkCapacity = *c.UpCap
+-	}
+-	if c.DownCap != nil {
+-		config.DownlinkCapacity = *c.DownCap
+-	}
+-	if c.CwndMultiplier != nil {
+-		config.CwndMultiplier = *c.CwndMultiplier
+-	}
+-	if c.MaxSendingWindow != nil {
+-		config.MaxSendingWindow = *c.MaxSendingWindow
+-	}
+-
+-	if config.Mtu < 21 {
+-		return nil, errors.New("MTU must be at least 21")
+-	}
+-	if config.Tti < 10 || config.Tti > 1000 {
+-		return nil, errors.New("TTI must be between 10 and 1000")
+-	}
+-	if config.CwndMultiplier < 1 {
+-		return nil, errors.New("CwndMultiplier must be at least 1")
+-	}
+-	if config.GetSendingBufferSize() == 0 {
+-		return nil, errors.New("MaxSendingWindow must be at least ", config.Mtu)
+-	}
+-
+-	return config, nil
++	return nil, errors.New("KCP is not available in this build")
+ }
+ 
+ type GRPCConfig struct {
+@@ -772,32 +730,7 @@
+ }
+ 
+ func (c *HysteriaConfig) Build() (proto.Message, error) {
+-	if c.Version != 2 {
+-		return nil, errors.New("version != 2")
+-	}
+-
+-	if c.UdpIdleTimeout != 0 && (c.UdpIdleTimeout < 2 || c.UdpIdleTimeout > 600) {
+-		return nil, errors.New("UdpIdleTimeout must be between 2 and 600")
+-	}
+-
+-	config := &hysteria.Config{}
+-	config.Auth = c.Auth
+-	config.UdpIdleTimeout = c.UdpIdleTimeout
+-	config.MasqType = c.Masquerade.Type
+-	config.MasqFile = c.Masquerade.Dir
+-	config.MasqUrl = c.Masquerade.Url
+-	config.MasqUrlRewriteHost = c.Masquerade.RewriteHost
+-	config.MasqUrlXForwarded = c.Masquerade.XForwarded
+-	config.MasqUrlInsecure = c.Masquerade.Insecure
+-	config.MasqString = c.Masquerade.Content
+-	config.MasqStringHeaders = c.Masquerade.Headers
+-	config.MasqStringStatusCode = c.Masquerade.StatusCode
+-
+-	if config.UdpIdleTimeout == 0 {
+-		config.UdpIdleTimeout = 60
+-	}
+-
+-	return config, nil
++	return nil, errors.New("Hysteria is not available in this build")
+ }
+ 
+ type MasqueWarpConfig struct {
+@@ -817,96 +750,7 @@
+ }
+ 
+ func (c *MasqueConfig) Build() (proto.Message, error) {
+-	var warp *masque.Warp
+-	host := c.Host
+-	path := c.Path
+-	if c.Warp != nil {
+-		if c.User != "" || c.Pass != "" {
+-			return nil, errors.New(`"user" and "pass" can't be used with "warp"`)
+-		}
+-		key, err := parseWarpPrivateKey(c.Warp.PrivateKey)
+-		if err != nil {
+-			return nil, errors.New(`invalid "privateKey" in "warp"`).Base(err)
+-		}
+-		publicKey, err := parseWarpPublicKey(c.Warp.PublicKey)
+-		if err != nil {
+-			return nil, errors.New(`invalid "publicKey" in "warp"`).Base(err)
+-		}
+-		address, err := parseWarpAddress(c.Warp.Address)
+-		if err != nil {
+-			return nil, err
+-		}
+-		warp = &masque.Warp{PrivateKey: key, PublicKey: publicKey, Address: address}
+-		if host == "" {
+-			host = masque.WarpHost
+-		}
+-		if path == "" {
+-			path = masque.WarpPath
+-		}
+-	}
+-	if path == "" {
+-		path = masque.DefaultPath
+-	}
+-	path = strings.NewReplacer(
+-		"{target}", "*", "{ipproto}", "*",
+-		"{?target,ipproto}", "?target=*&ipproto=*", "{?ipproto,target}", "?ipproto=*&target=*",
+-		"{&target,ipproto}", "&target=*&ipproto=*", "{&ipproto,target}", "&ipproto=*&target=*",
+-	).Replace(path)
+-	if !strings.HasPrefix(path, "/") || strings.ContainsAny(path, "{}") {
+-		return nil, errors.New(`invalid "path": `, path, `, only the variables {target} and {ipproto} are supported`)
+-	}
+-	if host != "" {
+-		if u, err := url.Parse("https://" + host); err != nil || u.Host != host {
+-			return nil, errors.New(`invalid "host": `, host)
+-		}
+-	}
+-	for k, v := range c.Headers {
+-		if !httpguts.ValidHeaderFieldName(k) || !httpguts.ValidHeaderFieldValue(v) {
+-			return nil, errors.New(`invalid header in "headers": `, strconv.Quote(k))
+-		}
+-		switch strings.ToLower(k) {
+-		case "host", "capsule-protocol":
+-			return nil, errors.New(`"headers" can't contain "`, k, `"`)
+-		case "authorization":
+-			if c.User != "" || c.Pass != "" {
+-				return nil, errors.New(`"headers" can't contain "`, k, `" when "user" or "pass" is set`)
+-			}
+-		}
+-	}
+-	headers := c.Headers
+-	if c.User != "" || c.Pass != "" {
+-		if strings.Contains(c.User, ":") {
+-			return nil, errors.New(`invalid "user": `, c.User)
+-		}
+-		headers = maps.Clone(c.Headers)
+-		if headers == nil {
+-			headers = make(map[string]string)
+-		}
+-		headers["Authorization"] = "Basic " + base64.StdEncoding.EncodeToString([]byte(c.User+":"+c.Pass))
+-	}
+-	if c.Xmux.MaxConnections.To > 0 && c.Xmux.MaxConcurrency.To > 0 {
+-		return nil, errors.New("maxConnections cannot be specified together with maxConcurrency")
+-	}
+-	if c.Xmux == (XmuxConfig{}) {
+-		c.Xmux.MaxConnections.From = 1
+-		c.Xmux.MaxConnections.To = 1
+-		c.Xmux.HMaxReusableSecs.From = 1800
+-		c.Xmux.HMaxReusableSecs.To = 3000
+-	}
+-	return &masque.Config{
+-		Host:    host,
+-		Path:    path,
+-		Headers: headers,
+-		Warp:    warp,
+-		Xmux: &splithttp.XmuxConfig{
+-			MaxConcurrency:   newRangeConfig(c.Xmux.MaxConcurrency),
+-			MaxConnections:   newRangeConfig(c.Xmux.MaxConnections),
+-			CMaxReuseTimes:   newRangeConfig(c.Xmux.CMaxReuseTimes),
+-			HMaxRequestTimes: newRangeConfig(c.Xmux.HMaxRequestTimes),
+-			HMaxReusableSecs: newRangeConfig(c.Xmux.HMaxReusableSecs),
+-			HKeepAlivePeriod: c.Xmux.HKeepAlivePeriod,
+-		},
+-	}, nil
++	return nil, errors.New("Masque is not available in this build")
+ }
+ 
+ func parseWarpAddress(list []string) ([]string, error) {
+@@ -1018,74 +862,5 @@
+ 
+ // Build implements Buildable.
+ func (c *XDriveConfig) Build() (proto.Message, error) {
+-	switch c.Service {
+-	case "local":
+-	case "Google Drive":
+-		errors.PrintDeprecatedFeatureWarning(`"service": "Google Drive"`, `"service": "google-drive"`)
+-		c.Service = "google-drive"
+-		fallthrough
+-	case "google-drive":
+-		if len(c.Secrets) != 3 {
+-			return nil, errors.New("Google Drive needs 3 secrets in order of ClientID, ClientSecret, RefreshToken")
+-		}
+-	case "template":
+-		if len(c.Template) == 0 {
+-			return nil, errors.New(`service "template" needs a "template" object`)
+-		}
+-	case "s3":
+-		if c.S3 == nil {
+-			return nil, errors.New(`service "s3" needs an "s3" object`)
+-		}
+-	default:
+-		return nil, errors.New(`unknown "service": "`, c.Service, `", use "google-drive", "template", "s3" or "local"`)
+-	}
+-	if c.Xmux.MaxConnections.To > 0 && c.Xmux.MaxConcurrency.To > 0 {
+-		return nil, errors.New("maxConnections cannot be specified together with maxConcurrency")
+-	}
+-	if c.Xmux == (XmuxConfig{}) {
+-		c.Xmux.MaxConnections.From = 1
+-		c.Xmux.MaxConnections.To = 1
+-		if c.Service == "google-drive" && !c.h3 {
+-			// Google gives an h2 connection 1 MiB of window, which a few sessions on
+-			// a long rtt would share, an h3 connection has no such limit
+-			c.Xmux.MaxConnections.From = 4
+-			c.Xmux.MaxConnections.To = 4
+-		}
+-		c.Xmux.HMaxReusableSecs.From = 1800
+-		c.Xmux.HMaxReusableSecs.To = 3000
+-	}
+-	config := &xdrive.Config{
+-		RemoteFolder:      c.RemoteFolder,
+-		Service:           c.Service,
+-		Secrets:           c.Secrets,
+-		SegmentBytes:      c.SegmentBytes,
+-		FlushIntervalMs:   c.FlushIntervalMs,
+-		PollIntervalMs:    c.PollIntervalMs,
+-		MaxPollIntervalMs: c.MaxPollIntervalMs,
+-		SessionTtlSeconds: c.SessionTTLSeconds,
+-		Concurrency:       c.Concurrency,
+-		EagerWindowMs:     c.EagerWindowMs,
+-		HoleTimeoutMs:     c.HoleTimeoutMs,
+-		Template:          string(c.Template),
+-		Xmux: &splithttp.XmuxConfig{
+-			MaxConcurrency:   newRangeConfig(c.Xmux.MaxConcurrency),
+-			MaxConnections:   newRangeConfig(c.Xmux.MaxConnections),
+-			CMaxReuseTimes:   newRangeConfig(c.Xmux.CMaxReuseTimes),
+-			HMaxRequestTimes: newRangeConfig(c.Xmux.HMaxRequestTimes),
+-			HMaxReusableSecs: newRangeConfig(c.Xmux.HMaxReusableSecs),
+-			HKeepAlivePeriod: c.Xmux.HKeepAlivePeriod,
+-		},
+-	}
+-	if c.Service == "s3" {
+-		config.S3 = &xdrive.S3Config{
+-			Endpoint:  c.S3.Endpoint,
+-			Region:    c.S3.Region,
+-			Bucket:    c.S3.Bucket,
+-			PathStyle: c.S3.PathStyle == nil || *c.S3.PathStyle,
+-		}
+-		if err := xdrive.ValidateS3Config(config); err != nil {
+-			return nil, err
+-		}
+-	}
+-	return config, nil
++	return nil, errors.New("XDrive is not available in this build")
+ }
+diff --color -ruN '--exclude=*_test.go' Xray-core-26.12.22/infra/conf/tun.go lite/infra/conf/tun.go
+--- Xray-core-26.12.22/infra/conf/tun.go	2026-12-22 22:37:08.000000000 +0700
++++ lite/infra/conf/tun.go	1970-01-01 07:00:00.000000000 +0700
+@@ -1,146 +0,0 @@
+-package conf
+-
+-import (
+-	"crypto/rand"
+-	"fmt"
+-	"math/big"
+-	"net"
+-	"runtime"
+-	"strconv"
+-	"strings"
+-
+-	"github.com/xtls/xray-core/common/errors"
+-	"github.com/xtls/xray-core/proxy/tun"
+-	"google.golang.org/protobuf/proto"
+-)
+-
+-type TunConfig struct {
+-	Name                   string   `json:"name"`
+-	Desc                   string   `json:"desc"`
+-	GUID                   string   `json:"guid"`
+-	MTU                    uint32   `json:"mtu"`
+-	Gateway                []string `json:"gateway"`
+-	DNS                    []string `json:"dns"`
+-	UserLevel              uint32   `json:"userLevel"`
+-	AutoSystemRoutingTable []string `json:"autoSystemRoutingTable"`
+-	AutoOutboundsInterface *string  `json:"autoOutboundsInterface"`
+-	AutoSystemDnsToGateway bool     `json:"autoSystemDnsToGateway"`
+-	AutoSystemWfpBlockLeak []string `json:"autoSystemWfpBlockLeak"`
+-}
+-
+-func (v *TunConfig) Build() (proto.Message, error) {
+-	config := &tun.Config{
+-		Name:                   v.Name,
+-		Desc:                   v.Desc,
+-		MTU:                    v.MTU,
+-		Gateway:                v.Gateway,
+-		DNS:                    v.DNS,
+-		UserLevel:              v.UserLevel,
+-		AutoSystemRoutingTable: v.AutoSystemRoutingTable,
+-		AutoSystemDnsToGateway: v.AutoSystemDnsToGateway,
+-	}
+-	if v.GUID != "" {
+-		// only Windows gives the TUN a GUID, but a config is checked wherever it is loaded
+-		if _, err := tun.ParseGUID(v.GUID); err != nil {
+-			return nil, err
+-		}
+-		config.GUID = strings.ToLower(v.GUID)
+-	}
+-	leaks, err := tun.ExpandWfpBlockLeak(v.AutoSystemWfpBlockLeak)
+-	if err != nil {
+-		return nil, err
+-	}
+-	config.AutoSystemWfpBlockLeak = leaks
+-	// Each option needs other settings on the system it takes effect on: the
+-	// filters go along with the routes of autoSystemRoutingTable, keeping the
+-	// system's DNS inside the TUN needs DNS servers on it, and
+-	// autoSystemDnsToGateway points the system DNS at the gateway.
+-	switch runtime.GOOS {
+-	case "windows":
+-		if len(leaks) > 0 && len(v.AutoSystemRoutingTable) == 0 {
+-			return nil, errors.New("autoSystemWfpBlockLeak needs autoSystemRoutingTable to be set")
+-		}
+-		if tun.BlocksSystemDNS(leaks) && len(v.DNS) == 0 {
+-			return nil, errors.New(`autoSystemWfpBlockLeak "all", "allexceptlan", "dns", "windnsclient", or TCP or UDP port 53, needs dns to be set`)
+-		}
+-	case "linux", "freebsd":
+-		if v.AutoSystemDnsToGateway && len(v.Gateway) == 0 {
+-			return nil, errors.New("autoSystemDnsToGateway needs gateway to be set")
+-		}
+-	}
+-	if v.AutoOutboundsInterface != nil {
+-		config.AutoOutboundsInterface = *v.AutoOutboundsInterface
+-	}
+-	if len(v.AutoSystemRoutingTable) > 0 && v.AutoOutboundsInterface == nil {
+-		config.AutoOutboundsInterface = "auto"
+-	}
+-
+-	if config.Name == "" {
+-		name, err := GetAvailableTunName()
+-		if err != nil {
+-			return nil, err
+-		}
+-		config.Name = name
+-	}
+-	if config.Desc == "" {
+-		config.Desc = "Wintun"
+-	}
+-	if config.MTU == 0 {
+-		config.MTU = 1500
+-	}
+-	return config, nil
+-}
+-
+-const (
+-	tunNamePrefix = "utun"
+-	minTunIndex   = 10
+-	maxTunIndex   = 1024
+-)
+-
+-func GetAvailableTunName() (string, error) {
+-	interfaces, err := net.Interfaces()
+-	if err != nil {
+-		return "", fmt.Errorf("fail to get system interface information: %w", err)
+-	}
+-
+-	usedNames := make(map[string]struct{}, len(interfaces))
+-	for _, iface := range interfaces {
+-		usedNames[iface.Name] = struct{}{}
+-	}
+-
+-	startIndex, err := randomInt(minTunIndex, maxTunIndex)
+-	if err != nil {
+-		return "", fmt.Errorf("fail to generate valid tun name: %w", err)
+-	}
+-
+-	rangeSize := maxTunIndex - minTunIndex + 1
+-
+-	for offset := 0; offset < rangeSize; offset++ {
+-		index := minTunIndex + (startIndex-minTunIndex+offset)%rangeSize
+-		name := tunNamePrefix + strconv.Itoa(index)
+-
+-		if _, exists := usedNames[name]; !exists {
+-			return name, nil
+-		}
+-	}
+-
+-	return "", fmt.Errorf(
+-		"no available TUN interface name in range %s%d-%s%d",
+-		tunNamePrefix,
+-		minTunIndex,
+-		tunNamePrefix,
+-		maxTunIndex,
+-	)
+-}
+-
+-func randomInt(min, max int) (int, error) {
+-	value, err := rand.Int(
+-		rand.Reader,
+-		big.NewInt(int64(max-min+1)),
+-	)
+-	if err != nil {
+-		return 0, err
+-	}
+-
+-	return min + int(value.Int64()), nil
+-}
+diff --color -ruN '--exclude=*_test.go' Xray-core-26.12.22/infra/conf/wireguard.go lite/infra/conf/wireguard.go
+--- Xray-core-26.12.22/infra/conf/wireguard.go	2026-12-22 22:37:08.000000000 +0700
++++ lite/infra/conf/wireguard.go	1970-01-01 07:00:00.000000000 +0700
+@@ -1,167 +0,0 @@
+-package conf
+-
+-import (
+-	"encoding/base64"
+-	"encoding/hex"
+-	"net/netip"
+-	"strconv"
+-	"strings"
+-
+-	"github.com/xtls/xray-core/common/errors"
+-	"github.com/xtls/xray-core/common/protocol"
+-	"github.com/xtls/xray-core/common/serial"
+-	"github.com/xtls/xray-core/common/task"
+-	"github.com/xtls/xray-core/proxy/wireguard"
+-	"google.golang.org/protobuf/proto"
+-)
+-
+-type WireGuardPeerConfig struct {
+-	PublicKey    string   `json:"publicKey"`
+-	PreSharedKey string   `json:"preSharedKey"`
+-	Endpoint     string   `json:"endpoint"`
+-	KeepAlive    uint32   `json:"keepAlive"`
+-	AllowedIPs   []string `json:"allowedIPs,omitempty"`
+-
+-	Level uint32 `json:"level"`
+-	Email string `json:"email"`
+-}
+-
+-func (c *WireGuardPeerConfig) Build() (*wireguard.PeerConfig, error) {
+-	var err error
+-	config := new(wireguard.PeerConfig)
+-
+-	if c.PublicKey != "" {
+-		config.PublicKey, err = ParseWireGuardKey(c.PublicKey)
+-		if err != nil {
+-			return nil, err
+-		}
+-	}
+-
+-	if c.PreSharedKey != "" {
+-		config.PreSharedKey, err = ParseWireGuardKey(c.PreSharedKey)
+-		if err != nil {
+-			return nil, err
+-		}
+-	}
+-
+-	config.Endpoint = c.Endpoint
+-	if c.KeepAlive != 0 {
+-		config.KeepAlive = strconv.FormatUint(uint64(c.KeepAlive), 10)
+-	}
+-	if c.AllowedIPs == nil {
+-		config.AllowedIps = []string{"0.0.0.0/0", "::0/0"}
+-	} else {
+-		config.AllowedIps = c.AllowedIPs
+-	}
+-
+-	return config, nil
+-}
+-
+-type WireGuardConfig struct {
+-	IsClient bool `json:""`
+-
+-	NoKernelTun bool                   `json:"noKernelTun"`
+-	SecretKey   string                 `json:"secretKey"`
+-	Address     []string               `json:"address"`
+-	Peers       []*WireGuardPeerConfig `json:"peers"`
+-	MTU         int32                  `json:"mtu"`
+-	Reserved    []byte                 `json:"reserved"`
+-	DNS         []string               `json:"remoteDNS"`
+-}
+-
+-func (c *WireGuardConfig) Build() (proto.Message, error) {
+-	config := new(wireguard.DeviceConfig)
+-
+-	var err error
+-	config.SecretKey, err = ParseWireGuardKey(c.SecretKey)
+-	if err != nil {
+-		return nil, errors.New("invalid WireGuard secret key: %w", err)
+-	}
+-
+-	if c.Address == nil {
+-		// bogon ips
+-		config.Endpoint = []string{"10.0.0.1", "fd59:7153:2388:b5fd:0000:0000:0000:0001"}
+-	} else {
+-		config.Endpoint = c.Address
+-	}
+-
+-	if c.IsClient {
+-		config.Peers = make([]*wireguard.PeerConfig, len(c.Peers))
+-		for i, p := range c.Peers {
+-			msg, err := p.Build()
+-			if err != nil {
+-				return nil, err
+-			}
+-			config.Peers[i] = msg
+-		}
+-	} else {
+-		config.Users = make([]*protocol.User, len(c.Peers))
+-		processUser := func(idx int) error {
+-			p := c.Peers[idx]
+-			m, err := p.Build()
+-			if err != nil {
+-				return err
+-			}
+-			config.Users[idx] = &protocol.User{
+-				Email:   p.Email,
+-				Level:   p.Level,
+-				Account: serial.ToTypedMessage(m),
+-			}
+-			return nil
+-		}
+-		if err := task.ParallelForN(len(c.Peers), processUser); err != nil {
+-			return nil, err
+-		}
+-	}
+-
+-	if c.MTU == 0 {
+-		config.Mtu = 1420
+-	} else {
+-		config.Mtu = c.MTU
+-	}
+-
+-	if len(c.Reserved) != 0 && len(c.Reserved) != 3 {
+-		return nil, errors.New(`"reserved" should be empty or 3 bytes`)
+-	}
+-	config.Reserved = c.Reserved
+-
+-	for _, s := range c.DNS {
+-		if _, err := netip.ParseAddr(s); err != nil {
+-			return nil, errors.New(`WireGuard: invalid "remoteDNS" `, s).Base(err)
+-		}
+-	}
+-
+-	config.IsClient = c.IsClient
+-	config.NoKernelTun = c.NoKernelTun
+-	config.DNS = c.DNS
+-
+-	return config, nil
+-}
+-
+-func ParseWireGuardKey(str string) (string, error) {
+-	var err error
+-
+-	if str == "" {
+-		return "", errors.New("key must not be empty")
+-	}
+-
+-	if len(str) == 64 {
+-		_, err = hex.DecodeString(str)
+-		if err == nil {
+-			return str, nil
+-		}
+-	}
+-
+-	var dat []byte
+-	str = strings.TrimSuffix(str, "=")
+-	if strings.ContainsRune(str, '+') || strings.ContainsRune(str, '/') {
+-		dat, err = base64.RawStdEncoding.DecodeString(str)
+-	} else {
+-		dat, err = base64.RawURLEncoding.DecodeString(str)
+-	}
+-	if err == nil {
+-		return hex.EncodeToString(dat), nil
+-	}
+-
+-	return "", errors.New("failed to deserialize key").Base(err)
+-}
+diff --color -ruN '--exclude=*_test.go' Xray-core-26.12.22/infra/conf/xray.go lite/infra/conf/xray.go
+--- Xray-core-26.12.22/infra/conf/xray.go	2026-12-22 22:37:08.000000000 +0700
++++ lite/infra/conf/xray.go	2026-12-27 16:34:42.832426833 +0700
+@@ -16,7 +16,6 @@
+ 	"github.com/xtls/xray-core/common/serial"
+ 	"github.com/xtls/xray-core/core/configpb"
+ 	"github.com/xtls/xray-core/proxy/freedom"
+-	"github.com/xtls/xray-core/proxy/masque"
+ 	"github.com/xtls/xray-core/proxy/vless"
+ 	"github.com/xtls/xray-core/proxy/vless/inbound"
+ 	"github.com/xtls/xray-core/proxy/vless/outbound"
+@@ -35,10 +34,6 @@
+ 		"vless":         func() interface{} { return new(VLessInboundConfig) },
+ 		"vmess":         func() interface{} { return new(VMessInboundConfig) },
+ 		"trojan":        func() interface{} { return new(TrojanServerConfig) },
+-		"wireguard":     func() interface{} { return &WireGuardConfig{IsClient: false} },
+-		"hysteria":      func() interface{} { return new(HysteriaServerConfig) },
+-		"masque":        func() interface{} { return new(MasqueServerConfig) },
+-		"tun":           func() interface{} { return new(TunConfig) },
+ 	}, "protocol", "settings")
+ 
+ 	outboundConfigLoader = NewJSONConfigLoader(ConfigCreatorCache{
+@@ -53,10 +48,7 @@
+ 		"vless":       func() interface{} { return new(VLessOutboundConfig) },
+ 		"vmess":       func() interface{} { return new(VMessOutboundConfig) },
+ 		"trojan":      func() interface{} { return new(TrojanClientConfig) },
+-		"hysteria":    func() interface{} { return new(HysteriaClientConfig) },
+-		"masque":      func() interface{} { return new(MasqueClientConfig) },
+ 		"dns":         func() interface{} { return new(DNSOutboundConfig) },
+-		"wireguard":   func() interface{} { return &WireGuardConfig{IsClient: true} },
+ 	}, "protocol", "settings")
+ )
+ 
+@@ -186,9 +178,6 @@
+ 	if err != nil {
+ 		return nil, errors.New("failed to build inbound handler for protocol ", c.Protocol).Base(err)
+ 	}
+-	if _, ok := ts.(*masque.ServerConfig); !ok && receiverSettings.StreamSettings != nil && receiverSettings.StreamSettings.ProtocolName == "masque" {
+-		return nil, errors.New("the masque transport can only be used by the masque inbound")
+-	}
+ 	if err := validateXDrive(ts, receiverSettings.StreamSettings, receiverSettings.PortList); err != nil {
+ 		return nil, err
+ 	}
+@@ -385,9 +374,6 @@
+ 		return nil, err
+ 	}
+ 
+-	if _, ok := ts.(*masque.ClientConfig); !ok && senderSettings.StreamSettings != nil && senderSettings.StreamSettings.ProtocolName == "masque" {
+-		return nil, errors.New("the masque transport can only be used by the masque outbound")
+-	}
+ 
+ 	if _, ok := rawConfig.(*BlackholeConfig); ok {
+ 		// The legacy blackhole outbound never used its transport settings.
+diff --color -ruN '--exclude=*_test.go' Xray-core-26.12.22/main/commands/all/api/inbound_user_add.go lite/main/commands/all/api/inbound_user_add.go
+--- Xray-core-26.12.22/main/commands/all/api/inbound_user_add.go	2026-12-22 22:37:08.000000000 +0700
++++ lite/main/commands/all/api/inbound_user_add.go	2026-12-27 16:35:19.038213413 +0700
+@@ -12,8 +12,6 @@
+ 	"github.com/xtls/xray-core/core"
+ 	"github.com/xtls/xray-core/infra/conf"
+ 	"github.com/xtls/xray-core/infra/conf/serial"
+-	"github.com/xtls/xray-core/proxy/hysteria"
+-	"github.com/xtls/xray-core/proxy/masque"
+ 	"github.com/xtls/xray-core/proxy/shadowsocks"
+ 	"github.com/xtls/xray-core/proxy/shadowsocks_2022"
+ 	"github.com/xtls/xray-core/proxy/trojan"
+@@ -90,10 +88,6 @@
+ 		return ty.Users
+ 	case *shadowsocks_2022.MultiUserServerConfig:
+ 		return ty.Users
+-	case *masque.ServerConfig:
+-		return ty.Users
+-	case *hysteria.ServerConfig:
+-		return ty.Users
+ 	default:
+ 		fmt.Println("unsupported inbound type")
+ 	}
