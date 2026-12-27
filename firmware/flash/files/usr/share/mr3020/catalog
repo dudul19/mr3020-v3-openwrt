@@ -13,7 +13,7 @@ wifisch|WiFi Schedule|jaringan|resmi|wifischedule luci-app-wifischedule|0|Servic
 sqm|SQM QoS|jaringan|github|sqm-scripts luci-app-sqm|1|Network > SQM QoS|kmod-sched-core_6.6.119-r1_mipsel_24kc.ipk@7f40ecb497b74cc88d5196b98a32f8ac906679d7103192dea86670d169eaaef1 kmod-sched-cake_6.6.119-r1_mipsel_24kc.ipk@009c39d351e8988fd2caed56d75d41225430abeee05e96e620b0269fd0586bb1 kmod-ifb_6.6.119-r1_mipsel_24kc.ipk@3adec816fd9ee3a9a31cfd72a1c72ce62e53e2c56481d13d552adc19eea2c78e kmod-nf-ipt_6.6.119-r1_mipsel_24kc.ipk@ae18ee760076551e7e4de9f6781e09b71ac749ae9cbf9c6ef84ac69f09a58b40 kmod-ipt-core_6.6.119-r1_mipsel_24kc.ipk@f7cc148e89a628b9d629ec70cb98b31979175018545371817b9da66439b4ad17 kmod-ipt-ipopt_6.6.119-r1_mipsel_24kc.ipk@e0a3386851b066eaed56fefa9d4e824af1814477bbfb95ce50b2ea3c89b9e71e kmod-nft-compat_6.6.119-r1_mipsel_24kc.ipk@51cfa6cd79b9df0b70d288a1155837c84d0311c61f47c0db2e942adec3986feb|Menjaga ping tetap rendah saat
 jaringan ramai. CPU MR3020 terbatas,
 cocok untuk internet di bawah 30 Mbps.
-tomato|Tomato Tunnel|proxy & vpn|github|luci-app-tomato-tunnel|1|Services > Tomato Tunnel|https://github.com/dudul19/tomato-tunnel/releases/download/v1.9.0/luci-app-tomato-tunnel_1.9.0_mipsel_24kc.ipk@6d0e85a8e10133227e40f799c3f51ae70d2122330e6b6283e87e81afe47fe7f2|Tomato Tunnel versi biasa: SSH,
+tomato|Tomato Tunnel|proxy & vpn|github|luci-app-tomato-tunnel|1|Services > Tomato Tunnel|luci-app-tomato-tunnel_1.9.0_mipsel_24kc.ipk@6d0e85a8e10133227e40f799c3f51ae70d2122330e6b6283e87e81afe47fe7f2|Tomato Tunnel versi biasa: SSH,
 ZiVPN, dan Xray (VLESS, VMess,
 Trojan). Butuh ruang 20 MB dan
 memakai swap karena RAM terbatas.

@@ -10,3 +10,4 @@
 build-src/
 paket-passwall/
 build-config-*.bak
+!/menu/ipk/*.ipk

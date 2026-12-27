@@ -4,11 +4,10 @@
 MODEL=MR3020
 [ -f /usr/lib/mr3020/model.sh ] && . /usr/lib/mr3020/model.sh && MODEL=$(mr3020_model)
 
-VER=1.0
+VER=1.1
 LOG=/tmp/mr3020-setup.log
 
 REPO=${MR3020_REPO:-https://raw.githubusercontent.com/dudul19/mr3020-v3-openwrt/main}
-REL=${MR3020_REL:-https://github.com/dudul19/mr3020-v3-openwrt/releases/download/paket}
 SRC=firmware/flash/files
 CAT_LOCAL=/usr/share/mr3020/catalog
 CAT_CACHE=/tmp/mr3020-catalog
@@ -274,8 +273,8 @@ get_ipks() {
 	for f in $1; do
 		name=${f%@*}
 		sum=${f##*@}
-		case "$name" in http*) url=$name ;; *) url=$REL/$name ;; esac
 		out=$TMPD/${name##*/}
+		case "$name" in http*) url=$name ;; *) url=$REPO/menu/ipk/$name ;; esac
 		fetch "$url" "$out" 60 || { echo "gagal unduh ${name##*/}" >"$LOG"; return 1; }
 		sum_ok "$out" "$sum" || { echo "sha256 tidak cocok: ${name##*/}" >"$LOG"; return 2; }
 	done

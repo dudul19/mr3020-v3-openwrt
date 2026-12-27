@@ -46,7 +46,7 @@ Di daftar paket, `[x]` berarti sudah terpasang dan `[!]` berarti butuh flashdisk
 |---|---|
 | `firmware/flash/files/usr/share/mr3020/catalog` | Daftar paket di menu. Paket dari repo ini diisi nama file `.ipk` dan sha256-nya |
 | `menu/VERSION`, `menu/sha256sums` | Dibuat oleh `tools/rilis-menu.sh` setelah `VER` di `setup` dinaikkan |
-| Release `paket` | Tempat file `.ipk` modul kernel untuk SQM, Samba, dan driver modem. Modul ini hanya cocok dengan kernel firmware dari repo ini |
+| `menu/ipk/` | File `.ipk` yang diunduh menu (modul kernel SQM, Samba, driver modem, dan Tomato Tunnel). Modul kernel hanya cocok dengan firmware dari repo ini |
 
 Router mengambil daftar paket dan update menu dari repo ini, jadi repo harus public.
 
